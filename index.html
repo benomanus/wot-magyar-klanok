@@ -23,7 +23,7 @@
       color: var(--ink);
       padding: 20px;
     }
-    .wrap { max-width: 1440px; margin: 0 auto; }
+    .wrap { max-width: 1480px; margin: 0 auto; }
     header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -49,7 +49,7 @@
       gap: 10px;
       align-items: center;
     }
-    input[type="search"], select {
+    input[type="search"], select, button {
       padding: 9px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -58,6 +58,14 @@
       color: var(--ink);
     }
     input[type="search"] { min-width: 260px; flex: 1; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
     .table-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -87,6 +95,7 @@
     td.left, th.left { text-align: left; }
     tr.inter-row { background: var(--inter-bg); }
     tr.inter-row td.tag-cell { color: var(--inter-ink); font-weight: 700; }
+    .diff-bold { font-weight: 700; }
     .b-none { background: #eeeeee; color: #616161; font-weight: 600; }
     .b-low { background: #f4c7c3; color: #7f0000; font-weight: 600; }
     .b-mid { background: #fef3bd; color: #7f6000; font-weight: 600; }
@@ -109,9 +118,9 @@
     <header>
       <div>
         <h1>🛡️ Magyar WoT Klánok</h1>
-        <div class="meta" id="summaryText">Betöltés...</div>
+        <div class="meta" id="summaryText">Adatok betöltése a Google Táblázatból...</div>
       </div>
-      <div class="meta" id="updatedAt">Frissítve: 2026.12.10</div>
+      <div class="meta" id="updatedAt">Automatikus szinkron: napi 09:05</div>
     </header>
 
     <div class="controls">
@@ -128,6 +137,7 @@
         <option value="inter">Csak Inter klánok</option>
         <option value="hu-only">Csak nem-Inter klánok</option>
       </select>
+      <button id="refreshBtn" type="button">🔄 Frissítés most</button>
     </div>
 
     <div class="table-box">
@@ -163,18 +173,98 @@
   </div>
 
   <script>
-    // Ezt a tömböt cseréld le a Google Táblázatodból generált adatokra
-    const CLANS = [
-      {
-        rank: 1, tag: "[HURNG]", name: "(R)omboló (N)emzeti (G)árda", members: 70, membersDiff: 0,
-        commander: "SweapY69", elo10: 892, rank10: 890, elo10Diff: 0, elo8: 867, rank8: 955,
-        elo6: 822, battles28: 923, sh10: 704, wr10: "39.26%", sh8: 172, sh6: 3, adv28: 11,
-        tagHist: "CH-HU > HURNG", inter: "", url: "https://eu.wargaming.net/clans/wot/"
-      }
-    ];
+    // Cseréld le a saját, "Közzététel a weben -> CSV" linken kapott URL-re:
+    const SHEET_CSV_URL = https://docs.google.com/spreadsheets/d/e/2PACX-1vSujIW1ynLsxKOYRTdLCEfy2pqmySVN0Q7KZHOhfbs1yDdj_h1-iKmVByzQALm1SBskxziB0F7w71ux/pub?gid=0&single=true&output=csv;
 
+    let CLANS = [];
     let sortKey = "battles28";
     let sortAsc = false;
+    let lastAutoRunKey = "";
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            if (ch === "\r") i++;
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function toNum(v) {
+      const cleaned = String(v || "").replace(/\s+/g, "").replace(",", ".");
+      const n = Number(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    // 28 oszlopos (A..AB) táblázat leképezése az 5. sortól (index 4)
+    function mapRowsToClans(csvRows) {
+      const dataRows = csvRows.slice(4);
+      const list = [];
+
+      for (const r of dataRows) {
+        const tag = String(r[1] || "").trim();
+        if (!tag) continue;
+
+        list.push({
+          rank: list.length + 1,
+          tag,
+          name: String(r[2] || "").trim(),
+          members: toNum(r[3]),
+          membersDiff: toNum(r[4]),
+          commander: String(r[5] || "").trim(),
+          elo10: String(r[6] || "").trim() === "N/A" ? "N/A" : toNum(r[6]),
+          rank10: toNum(r[7]),
+          elo10Diff: toNum(r[8]),
+          elo8: String(r[9] || "").trim() === "N/A" ? "N/A" : toNum(r[9]),
+          rank8: toNum(r[10]),
+          elo6: String(r[12] || "").trim() === "N/A" ? "N/A" : toNum(r[12]),
+          battles28: toNum(r[15]),
+          sh10: toNum(r[16]),
+          wr10: String(r[17] || "0%").trim(),
+          sh8: toNum(r[18]),
+          sh6: toNum(r[20]),
+          adv28: toNum(r[22]),
+          tagHist: String(r[24] || "").trim(),
+          url: String(r[26] || "").trim(),
+          inter: String(r[27] || "").trim()
+        });
+      }
+      return list;
+    }
 
     function battleClass(n) {
       if (n >= 400) return "b-high";
@@ -226,13 +316,14 @@
       const tbody = document.getElementById("clanBody");
       tbody.innerHTML = filtered.map((c, idx) => {
         const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
+        const bigDiff = Math.abs(Number(c.membersDiff) || 0) > 5 ? "diff-bold" : "";
         return `
           <tr class="${isInter ? "inter-row" : ""}">
             <td>${idx + 1}</td>
             <td class="tag-cell">${c.tag}</td>
             <td class="left">${c.name}</td>
             <td>${c.members}</td>
-            <td>${fmtDiff(c.membersDiff)}</td>
+            <td class="${bigDiff}">${fmtDiff(c.membersDiff)}</td>
             <td>${c.commander}</td>
             <td>${c.elo10}</td>
             <td>${c.rank10 || "-"}</td>
@@ -254,6 +345,39 @@
       }).join("");
     }
 
+    async function loadFromSheet(reason = "manuális") {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.startsWith("IDE_MASOLD")) {
+        document.getElementById("summaryText").textContent =
+          "Add meg a SHEET_CSV_URL változóban a közzétett Google Táblázat CSV-linkjét!";
+        return;
+      }
+
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${SHEET_CSV_URL}${sep}_ts=${Date.now()}`, { cache: "no-store" });
+        const csvText = await res.text();
+        const parsed = parseCsv(csvText);
+        CLANS = mapRowsToClans(parsed);
+        const nowLabel = new Date().toLocaleString("hu-HU");
+        document.getElementById("updatedAt").textContent = `Frissítve (${reason}): ${nowLabel} | Napi szinkron: 09:05`;
+        render();
+      } catch (err) {
+        document.getElementById("summaryText").textContent =
+          "Hiba a táblázat beolvasásakor — ellenőrizd, hogy a lap közzé van-e téve CSV-ként.";
+      }
+    }
+
+    // Napi 09:05-ös automatikus ellenőrzés (ha nyitva van az oldal, 09:05-kor frissít a táblázatból)
+    setInterval(() => {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const dayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      if (now.getHours() === 9 && now.getMinutes() === 5 && lastAutoRunKey !== dayKey) {
+        lastAutoRunKey = dayKey;
+        loadFromSheet("09:05 ütemezett");
+      }
+    }, 20000);
+
     document.querySelectorAll("th[data-key]").forEach(th => {
       th.addEventListener("click", () => {
         const key = th.dataset.key;
@@ -268,7 +392,9 @@
       document.getElementById(id).addEventListener("change", render);
     });
 
-    render();
+    document.getElementById("refreshBtn").addEventListener("click", () => loadFromSheet("kézi"));
+
+    loadFromSheet("betöltés");
   </script>
 </body>
 </html>
