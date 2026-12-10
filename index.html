@@ -63,7 +63,7 @@
       color: #cbd5e1;
       padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
     }
     .btn-gold {
       background: linear-gradient(180deg, #e2be47 0%, #b8921e 100%);
@@ -77,7 +77,6 @@
     }
     .btn-gold:hover { filter: brightness(1.06); }
 
-    /* KÖSZÖNTŐ / ISMERTETŐ VÁZLAT */
     .intro-box {
       background: linear-gradient(180deg, #161c26 0%, #12171f 100%);
       border: 1px solid var(--border);
@@ -148,7 +147,6 @@
       border: 1px solid rgba(212, 175, 55, 0.35);
     }
 
-    /* TÁBLÁZATOS NÉZET + JOBBRA GÖRGETÉS JELZÉS */
     .table-outer {
       position: relative;
       background: var(--card);
@@ -225,7 +223,6 @@
     tr.inter-row td.tag-cell { color: var(--inter-ink); font-weight: 700; }
     .tag-cell { color: var(--gold); font-weight: 700; }
 
-    /* KÁRTYÁS NÉZET */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -308,7 +305,6 @@
       padding-top: 9px;
     }
 
-    /* AKTIVITÁS SZÍNEK */
     .b-none { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; font-weight: 700; border-radius: 6px; }
     .b-low { background: rgba(239, 68, 68, 0.22); color: #fca5a5; font-weight: 700; border-radius: 6px; }
     .b-mid { background: rgba(245, 158, 11, 0.22); color: #fde68a; font-weight: 700; border-radius: 6px; }
@@ -331,7 +327,6 @@
     }
     a.wg-link:hover { text-decoration: underline; }
 
-    /* DISZKRÉT ÜZENETKÜLDŐ BLOKK */
     .contact-box {
       margin-top: 22px;
       background: var(--card);
@@ -371,16 +366,15 @@
         <div class="meta" id="summaryText">Adatok betöltése a táblázatból...</div>
       </div>
       <div class="header-right">
-        <span class="sync-pill" id="updatedAt">Napi frissítés: 09:00 / 09:05</span>
+        <span class="sync-pill" id="updatedAt">Adatok dátuma: betöltés...</span>
         <button class="btn-gold" type="button" onclick="scrollToContact()">✉️ Üzenet küldése</button>
       </div>
     </header>
 
-    <!-- RÖVID KÖSZÖNTŐ / LEÍRÁS VÁZLAT (később könnyen átírható) -->
     <section class="intro-box" aria-label="Oldal ismertetése">
       <div class="intro-title">Üdvözöllek a World of Tanks magyar klánjait listázó weboldalon!</div>
       <p class="intro-text">
-        A weboldal egy táblázatot tükröz, amely a WoT API-n keresztül kéri le az adatokat. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélkül üzenhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az adott tier elo-ja elméletileg minden nap 9 órakor frissül. Helyezése csak azoknak van akinek az adott hónapban volt legalább egy csatája éppen ezért viszont el is tér a játékon belülihez képest mert ott csak azokat állítja sorba akik az adott tierben játszottak legalább 50 csatát. A táblázat végén láthatsz egy Inter jelölést amivel a többnemzetű klánokat igyekszem megkülönböztetni. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Jó időtöltést!
+        A weboldal egy táblázatot tükröz, amely a WoT API-n keresztül kéri le az adatokat. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélkül üzenhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Jó időtöltést!
       </p>
     </section>
 
@@ -469,7 +463,7 @@
 
     <section id="contactSection" class="contact-box">
       <h2>✉️ Diszkrét üzenet a szerkesztőnek</h2>
-      <div class="meta">Javítás, hiányzó klán vagy észrevétel küldése névtelenül vagy saját nickkel (az e-mail cím nem publikus).</div>
+      <div class="meta">Javítás, hiányzó klán vagy észrevétel küldése névtelenül vagy saját nickkel (az üzenet közvetlenül Discordra érkezik).</div>
 
       <form id="messageForm" class="contact-grid">
         <input id="senderNick" type="text" placeholder="Játékosnév / TAG (nem kötelező)" />
@@ -486,8 +480,8 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSujIW1ynLsxKOYRTdLCEfy2pqmySVN0Q7KZHOhfbs1yDdj_h1-iKmVByzQALm1SBskxziB0F7w71ux/pub?gid=0&single=true&output=csv";
 
-    // Később állítjuk be a Google Apps Script /exec webalkalmazás URL-jét:
-    const SCRIPT_WEBAPP_URL = "IDE_MASOLD_A_APPS_SCRIPT_WEBAPP_URL_T";
+    // Illeszd be ide a Discord csatornád Webhook URL-jét (https://discord.com/api/webhooks/...):
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1580676410454966304/OqNWAEZ0tUyAytuznB6NljTKUguOA1ze6Hw6BO5DJevCJUWfHo6AGWQbsn6wDOZ_IFjf";
 
     let CLANS = [];
     let sortKey = "battles28";
@@ -544,7 +538,6 @@
       return isNaN(n) ? 0 : n;
     }
 
-    // 28 oszlopos (A..AB) táblázat leképezése az 5. sortól (index 4)
     function mapRowsToClans(csvRows) {
       const dataRows = csvRows.slice(4);
       const list = [];
@@ -750,14 +743,20 @@
       document.getElementById("cardViewBtn").classList.toggle("active", viewMode === "card");
     }
 
-    async function loadFromSheet(reason = "betöltés") {
+    async function loadFromSheet() {
       try {
         const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${SHEET_CSV_URL}${sep}_ts=${Date.now()}`, { cache: "no-store" });
         const csvText = await res.text();
-        CLANS = mapRowsToClans(parseCsv(csvText));
-        const nowLabel = new Date().toLocaleString("hu-HU", { hour12: false });
-        document.getElementById("updatedAt").textContent = `Frissítve (${reason}): ${nowLabel}`;
+        const parsed = parseCsv(csvText);
+
+        // A táblázat A3 cellájából (3. sor -> index 2, A oszlop -> index 0) olvassuk ki a valódi frissítési időt
+        const sheetUpdatedAt = (parsed[2] && parsed[2][0]) ? String(parsed[2][0]).trim() : "";
+        document.getElementById("updatedAt").textContent = sheetUpdatedAt
+          ? `Táblázat frissítve: ${sheetUpdatedAt}`
+          : "Táblázat frissítve: ismeretlen";
+
+        CLANS = mapRowsToClans(parsed);
         render();
       } catch (err) {
         document.getElementById("summaryText").textContent =
@@ -771,7 +770,7 @@
       const dayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       if (now.getHours() === 9 && now.getMinutes() === 5 && lastAutoRunKey !== dayKey) {
         lastAutoRunKey = dayKey;
-        loadFromSheet("09:05 ütemezett");
+        loadFromSheet();
       }
     }, 20000);
 
@@ -823,34 +822,51 @@
 
       if (!msg) return;
 
-      if (!SCRIPT_WEBAPP_URL || SCRIPT_WEBAPP_URL.startsWith("IDE_MASOLD")) {
+      if (!DISCORD_WEBHOOK_URL || DISCORD_WEBHOOK_URL.startsWith("IDE_MASOLD")) {
         statusEl.className = "status-msg status-err";
-        statusEl.textContent = "Az üzenetküldő jelenleg még nincs aktiválva.";
+        statusEl.textContent = "A Discord üzenetfogadó még nincs beállítva.";
         return;
       }
 
       btn.disabled = true;
       statusEl.className = "status-msg";
-      statusEl.textContent = "Üzenet küldése...";
+      statusEl.textContent = "Üzenet küldése Discordra...";
 
       try {
-        await fetch(SCRIPT_WEBAPP_URL, {
+        const resp = await fetch(DISCORD_WEBHOOK_URL, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ nick, reply, message: msg })
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: "WoT Klánlista Bot",
+            embeds: [{
+              title: "🛡️ Új üzenet a Magyar WoT Klánok oldalról",
+              color: 13938487,
+              fields: [
+                { name: "Játékos / TAG", value: nick, inline: true },
+                { name: "Válasz-elérhetőség", value: reply, inline: true },
+                { name: "Üzenet", value: msg }
+              ],
+              timestamp: new Date().toISOString()
+            }]
+          })
         });
-        statusEl.textContent = "✅ Üzenet elküldve! Köszönjük az észrevételt.";
-        document.getElementById("messageForm").reset();
+
+        if (resp.ok) {
+          statusEl.textContent = "✅ Üzenet elküldve Discordra! Köszönjük az észrevételt.";
+          document.getElementById("messageForm").reset();
+        } else {
+          statusEl.className = "status-msg status-err";
+          statusEl.textContent = "Nem sikerült elküldeni az üzenetet. Próbáld meg később újra.";
+        }
       } catch (err) {
         statusEl.className = "status-msg status-err";
-        statusEl.textContent = "Nem sikerült elküldeni az üzenetet. Próbáld meg később újra.";
+        statusEl.textContent = "Hálózati hiba történt küldés közben.";
       } finally {
         btn.disabled = false;
       }
     });
 
-    loadFromSheet("betöltés");
+    loadFromSheet();
   </script>
 </body>
 </html>
