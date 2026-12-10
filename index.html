@@ -49,6 +49,15 @@
       font-size: 1.4rem;
       letter-spacing: 0.4px;
       color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hu-tank-icon {
+      width: 38px;
+      height: 24px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
     }
     .meta { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .header-right {
@@ -362,7 +371,25 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>🛡️ MAGYAR WOT KLÁNOK</h1>
+        <h1>
+          <svg class="hu-tank-icon" viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg" aria-label="Piros-fehér-zöld tank">
+            <!-- Torony (piros) -->
+            <rect x="16" y="6" width="24" height="9" rx="3" fill="#ce2939" stroke="#111317" stroke-width="1.5"/>
+            <!-- Lövegcső (piros-fehér csőszájfékkel) -->
+            <rect x="40" y="9" width="19" height="4" rx="1.5" fill="#ce2939" stroke="#111317" stroke-width="1.2"/>
+            <rect x="57" y="8" width="4" height="6" rx="1" fill="#ffffff" stroke="#111317" stroke-width="1.2"/>
+            <!-- Páncéltest felső része (fehér) -->
+            <path d="M8 15 H48 L53 23 H5 Z" fill="#ffffff" stroke="#111317" stroke-width="1.5"/>
+            <!-- Lánctalp és görgők (zöld) -->
+            <rect x="4" y="23" width="50" height="12" rx="6" fill="#477050" stroke="#111317" stroke-width="1.8"/>
+            <circle cx="12" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="21" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="30" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="39" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="47" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+          </svg>
+          MAGYAR WOT KLÁNOK
+        </h1>
         <div class="meta" id="summaryText">Adatok betöltése a táblázatból...</div>
       </div>
       <div class="header-right">
@@ -374,7 +401,7 @@
     <section class="intro-box" aria-label="Oldal ismertetése">
       <div class="intro-title">Üdvözöllek a World of Tanks magyar klánjait listázó weboldalon!</div>
       <p class="intro-text">
-        A weboldal egy táblázatot tükröz, amely a WoT API-n keresztül kéri le az adatokat. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélkül üzenhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az adott tier Elo-ja elméletileg minden nap 9 órakor frissül. Helyezése csak azoknak van, akiknek az adott hónapban volt legalább egy csatája — éppen ezért viszont el is tér a játékon belülihez képest, mert ott csak azokat állítja sorba, akik az adott tierben játszottak legalább 50 csatát. Az összes csatát számláló oszlopban az előrenyomulás négy csatának felel meg. A táblázat végén láthatsz egy Inter jelölést, amivel a többnemzetű klánokat igyekszem megkülönböztetni valamint a klánok weboldalainak linkjét. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Jó időtöltést!
+        A weboldal egy táblázatot tükröz, amely a WoT API-n keresztül kéri le az adatokat. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélkül üzenhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az adott tier Elo-ja elméletileg minden nap 9 órakor frissül. Helyezése csak azoknak van, akiknek az adott hónapban volt legalább egy csatája — éppen ezért viszont el is tér a játékon belülihez képest, mert ott csak azokat állítja sorba, akik az adott tierben játszottak legalább 50 csatát. Az összes csatát számláló oszlopban az előrenyomulás négy csatának felel meg. A táblázat végén láthatsz egy Inter jelölést, amivel a többnemzetű klánokat igyekszem megkülönböztetni, valamint a klánok weboldalainak linkjét. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Jó időtöltést!
       </p>
     </section>
 
@@ -401,10 +428,10 @@
       </select>
 
       <select id="activityFilter" aria-label="Aktivitás szűrő">
-        <option value="all">Aktivitás: Minden</option>
+        <option value="all">Aktivitás: Minden klán</option>
         <option value="400+">400+ csata (Kiemelt)</option>
-        <option value="50-399">50–399 csata (Aktív)</option>
-        <option value="1-49">1–49 csata</option>
+        <option value="50+">50+ csata (Aktív)</option>
+        <option value="1+">1+ csata</option>
         <option value="0">0 csata</option>
       </select>
 
@@ -480,7 +507,6 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSujIW1ynLsxKOYRTdLCEfy2pqmySVN0Q7KZHOhfbs1yDdj_h1-iKmVByzQALm1SBskxziB0F7w71ux/pub?gid=0&single=true&output=csv";
 
-    // Illeszd be ide a Discord csatornád Webhook URL-jét (https://discord.com/api/webhooks/...):
     const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1580676410454966304/OqNWAEZ0tUyAytuznB6NljTKUguOA1ze6Hw6BO5DJevCJUWfHo6AGWQbsn6wDOZ_IFjf";
 
     let CLANS = [];
@@ -610,8 +636,8 @@
         if (interMode === "hu-only" && isInter) return false;
 
         if (act === "400+" && c.battles28 < 400) return false;
-        if (act === "50-399" && (c.battles28 < 50 || c.battles28 > 399)) return false;
-        if (act === "1-49" && (c.battles28 < 1 || c.battles28 > 49)) return false;
+        if (act === "50+" && c.battles28 < 50) return false;
+        if (act === "1+" && c.battles28 < 1) return false;
         if (act === "0" && c.battles28 !== 0) return false;
 
         if (!q) return true;
@@ -750,7 +776,6 @@
         const csvText = await res.text();
         const parsed = parseCsv(csvText);
 
-        // A táblázat A3 cellájából (3. sor -> index 2, A oszlop -> index 0) olvassuk ki a valódi frissítési időt
         const sheetUpdatedAt = (parsed[2] && parsed[2][0]) ? String(parsed[2][0]).trim() : "";
         document.getElementById("updatedAt").textContent = sheetUpdatedAt
           ? `Táblázat frissítve: ${sheetUpdatedAt}`
