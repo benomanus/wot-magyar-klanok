@@ -28,7 +28,7 @@
       min-height: 100vh;
       padding: 20px;
     }
-    .wrap { max-width: 1560px; margin: 0 auto; }
+    .wrap { max-width: 1620px; margin: 0 auto; }
 
     header {
       background: linear-gradient(135deg, #171d26 0%, #10141b 100%);
@@ -36,7 +36,7 @@
       border-top: 3px solid var(--gold);
       border-radius: 12px;
       padding: 18px 22px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -77,6 +77,29 @@
     }
     .btn-gold:hover { filter: brightness(1.06); }
 
+    /* KÖSZÖNTŐ / ISMERTETŐ VÁZLAT */
+    .intro-box {
+      background: linear-gradient(180deg, #161c26 0%, #12171f 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .intro-title {
+      margin: 0 0 6px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .intro-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
     .controls {
       background: var(--card);
       border: 1px solid var(--border);
@@ -99,7 +122,7 @@
     input[type="search"]::placeholder,
     input[type="text"]::placeholder,
     textarea::placeholder { color: #64748b; }
-    input[type="search"] { min-width: 240px; flex: 1.4; }
+    input[type="search"] { min-width: 230px; flex: 1.4; }
     select { min-width: 175px; }
 
     .view-switch {
@@ -201,12 +224,11 @@
     tr.inter-row td:last-child { background: #152232; }
     tr.inter-row td.tag-cell { color: var(--inter-ink); font-weight: 700; }
     .tag-cell { color: var(--gold); font-weight: 700; }
-    .diff-bold { font-weight: 800; color: #fde68a; }
 
     /* KÁRTYÁS NÉZET */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 14px;
     }
     .clan-card {
@@ -354,6 +376,15 @@
       </div>
     </header>
 
+    <!-- RÖVID KÖSZÖNTŐ / LEÍRÁS VÁZLAT (később könnyen átírható) -->
+    <section class="intro-box" aria-label="Oldal ismertetése">
+      <div class="intro-title">Üdvözlünk a Magyar WoT Klánok áttekintőjén!</div>
+      <p class="intro-text">
+        Ezen az oldalon a nyilvánosan követett magyar (és a kék kiemeléssel jelölt <b>Inter</b>) World of Tanks klánok legfrissebb létszám-, Elo-, helyezés- és 28 napos aktivitási statisztikáit találod.
+        A keresővel TAG-re, klánnévre, parancsnokra vagy TAG-előzményre szűrhetsz, a legördülőkkel pedig aktivitás vagy ranglista-mutatók szerint rendezheted a listát — akár táblázatos, akár kártyás nézetben.
+      </p>
+    </section>
+
     <div class="controls">
       <input id="searchInput" type="search" placeholder="Keresés TAG, név, parancsnok vagy előzmény..." />
 
@@ -366,12 +397,14 @@
         <option value="elo6:desc">Rendezés: Tier 6 Elo ↓</option>
         <option value="rank6:asc">Rendezés: T6 Helyezés ↑ (legjobb)</option>
         <option value="members:desc">Rendezés: Létszám ↓</option>
-        <option value="membersDiff:desc">Rendezés: L. +/- ↓</option>
         <option value="sh10:desc">Rendezés: T10 (28n) csata ↓</option>
         <option value="wr10:desc">Rendezés: T10 WR% ↓</option>
         <option value="sh8:desc">Rendezés: T8 (28n) csata ↓</option>
+        <option value="wr8:desc">Rendezés: T8 WR% ↓</option>
         <option value="sh6:desc">Rendezés: T6 (28n) csata ↓</option>
+        <option value="wr6:desc">Rendezés: T6 WR% ↓</option>
         <option value="adv28:desc">Rendezés: Előrenyomulás (28n) ↓</option>
+        <option value="advWr:desc">Rendezés: Előreny. WR% ↓</option>
       </select>
 
       <select id="activityFilter" aria-label="Aktivitás szűrő">
@@ -397,7 +430,7 @@
     <div id="tableView" class="table-outer">
       <div class="scroll-banner">
         <span>Teljes klánlista — a jobb oldali mutató (<b>WG</b>) rögzítve van.</span>
-        <span id="scrollHint" class="scroll-hint">↔ További adatok jobbra (görgethető)</span>
+        <span id="scrollHint" class="scroll-hint">↔ További oszlopok jobbra (görgethető)</span>
       </div>
       <div id="tableScrollBox" class="table-box">
         <table>
@@ -407,20 +440,22 @@
               <th data-key="tag">TAG</th>
               <th class="left" data-key="name">Klánnév</th>
               <th data-key="members">Létszám</th>
-              <th data-key="membersDiff">L. +/-</th>
               <th data-key="commander">Parancsnok</th>
               <th data-key="elo10">T10 Elo</th>
               <th data-key="rank10">T10 Hely</th>
-              <th data-key="elo10Diff">T10 +/-</th>
               <th data-key="elo8">T8 Elo</th>
               <th data-key="rank8">T8 Hely</th>
               <th data-key="elo6">T6 Elo</th>
+              <th data-key="rank6">T6 Hely</th>
               <th data-key="battles28">Össz (28n)</th>
               <th data-key="sh10">T10 (28n)</th>
               <th data-key="wr10">T10 WR%</th>
               <th data-key="sh8">T8 (28n)</th>
+              <th data-key="wr8">T8 WR%</th>
               <th data-key="sh6">T6 (28n)</th>
+              <th data-key="wr6">T6 WR%</th>
               <th data-key="adv28">Előreny. (28n)</th>
+              <th data-key="advWr">Előreny. WR%</th>
               <th class="left" data-key="tagHist">TAG előzmény</th>
               <th data-key="inter">Inter</th>
               <th>Link</th>
@@ -452,7 +487,7 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSujIW1ynLsxKOYRTdLCEfy2pqmySVN0Q7KZHOhfbs1yDdj_h1-iKmVByzQALm1SBskxziB0F7w71ux/pub?gid=0&single=true&output=csv";
 
-    // Illeszd be ide a Google Apps Script webalkalmazás telepítésekor kapott /exec URL-t:
+    // Később állítjuk be a Google Apps Script /exec webalkalmazás URL-jét:
     const SCRIPT_WEBAPP_URL = "IDE_MASOLD_A_APPS_SCRIPT_WEBAPP_URL_T";
 
     let CLANS = [];
@@ -510,6 +545,7 @@
       return isNaN(n) ? 0 : n;
     }
 
+    // 28 oszlopos (A..AB) táblázat leképezése az 5. sortól (index 4)
     function mapRowsToClans(csvRows) {
       const dataRows = csvRows.slice(4);
       const list = [];
@@ -523,11 +559,9 @@
           tag,
           name: String(r[2] || "").trim(),
           members: toNum(r[3]),
-          membersDiff: toNum(r[4]),
           commander: String(r[5] || "").trim(),
           elo10: String(r[6] || "").trim() === "N/A" ? "N/A" : toNum(r[6]),
           rank10: toNum(r[7]),
-          elo10Diff: toNum(r[8]),
           elo8: String(r[9] || "").trim() === "N/A" ? "N/A" : toNum(r[9]),
           rank8: toNum(r[10]),
           elo6: String(r[12] || "").trim() === "N/A" ? "N/A" : toNum(r[12]),
@@ -536,8 +570,11 @@
           sh10: toNum(r[16]),
           wr10: String(r[17] || "0%").trim(),
           sh8: toNum(r[18]),
+          wr8: String(r[19] || "0%").trim(),
           sh6: toNum(r[20]),
+          wr6: String(r[21] || "0%").trim(),
           adv28: toNum(r[22]),
+          advWr: String(r[23] || "0%").trim(),
           tagHist: String(r[24] || "").trim(),
           url: String(r[26] || "").trim(),
           inter: String(r[27] || "").trim()
@@ -553,17 +590,12 @@
       return "b-none";
     }
 
-    function fmtDiff(n) {
-      if (typeof n !== "number" || isNaN(n)) return n;
-      return n > 0 ? `+${n}` : `${n}`;
-    }
-
     function getSortValue(clan, key) {
       if (key === "elo10" || key === "elo8" || key === "elo6") {
         return clan[key] === "N/A" ? -1 : Number(clan[key]) || 0;
       }
-      if (key === "wr10") {
-        return toNum(clan.wr10);
+      if (key === "wr10" || key === "wr8" || key === "wr6" || key === "advWr") {
+        return toNum(clan[key]);
       }
       if (key === "rank10" || key === "rank8" || key === "rank6") {
         const val = Number(clan[key]) || 0;
@@ -623,27 +655,28 @@
       const tbody = document.getElementById("clanBody");
       tbody.innerHTML = list.map((c, idx) => {
         const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
-        const bigDiff = Math.abs(Number(c.membersDiff) || 0) > 5 ? "diff-bold" : "";
         return `
           <tr class="${isInter ? "inter-row" : ""}">
             <td>${idx + 1}</td>
             <td class="tag-cell">${c.tag}</td>
             <td class="left">${c.name}</td>
             <td>${c.members}</td>
-            <td class="${bigDiff}">${fmtDiff(c.membersDiff)}</td>
             <td>${c.commander}</td>
             <td>${c.elo10}</td>
             <td>${c.rank10 || "-"}</td>
-            <td>${fmtDiff(c.elo10Diff)}</td>
             <td>${c.elo8}</td>
             <td>${c.rank8 || "-"}</td>
             <td>${c.elo6}</td>
+            <td>${c.rank6 || "-"}</td>
             <td class="${battleClass(c.battles28)}">${c.battles28}</td>
             <td>${c.sh10}</td>
             <td>${c.wr10}</td>
             <td>${c.sh8}</td>
+            <td>${c.wr8}</td>
             <td>${c.sh6}</td>
+            <td>${c.wr6}</td>
             <td>${c.adv28}</td>
+            <td>${c.advWr}</td>
             <td class="left">${c.tagHist || ""}</td>
             <td>${isInter ? '<span class="badge-inter">Inter</span>' : ""}</td>
             <td>${c.url ? `<a class="wg-link" href="${c.url}" target="_blank" rel="noopener">WG</a>` : ""}</td>
@@ -657,7 +690,6 @@
       const container = document.getElementById("cardView");
       container.innerHTML = list.map((c, idx) => {
         const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
-        const bigDiff = Math.abs(Number(c.membersDiff) || 0) > 5 ? "diff-bold" : "";
         return `
           <article class="clan-card ${isInter ? "inter-card" : ""}">
             <div class="card-top">
@@ -682,17 +714,17 @@
                 <div class="stat-val">${c.elo8} <span style="color:#94a3b8;font-size:0.78rem;">(#${c.rank8 || "-"})</span></div>
               </div>
               <div class="stat-box">
-                <div class="stat-label">Létszám (L.+/-)</div>
-                <div class="stat-val">${c.members} <span class="${bigDiff}" style="font-size:0.8rem;">(${fmtDiff(c.membersDiff)})</span></div>
+                <div class="stat-label">T6 Elo / Hely</div>
+                <div class="stat-val">${c.elo6} <span style="color:#94a3b8;font-size:0.78rem;">(#${c.rank6 || "-"})</span></div>
               </div>
             </div>
 
             <div class="card-battles">
-              <span class="mini-chip">T6 Elo: <strong>${c.elo6}</strong></span>
+              <span class="mini-chip">Létszám: <strong>${c.members}</strong></span>
               <span class="mini-chip">T10 (28n): <strong>${c.sh10}</strong> (${c.wr10})</span>
-              <span class="mini-chip">T8 (28n): <strong>${c.sh8}</strong></span>
-              <span class="mini-chip">T6 (28n): <strong>${c.sh6}</strong></span>
-              <span class="mini-chip">Előreny.: <strong>${c.adv28}</strong></span>
+              <span class="mini-chip">T8 (28n): <strong>${c.sh8}</strong> (${c.wr8})</span>
+              <span class="mini-chip">T6 (28n): <strong>${c.sh6}</strong> (${c.wr6})</span>
+              <span class="mini-chip">Előreny.: <strong>${c.adv28}</strong> (${c.advWr})</span>
             </div>
 
             <div class="card-foot">
@@ -794,7 +826,7 @@
 
       if (!SCRIPT_WEBAPP_URL || SCRIPT_WEBAPP_URL.startsWith("IDE_MASOLD")) {
         statusEl.className = "status-msg status-err";
-        statusEl.textContent = "Az üzenetfogadó URL még nincs beállítva a kódban.";
+        statusEl.textContent = "Az üzenetküldő jelenleg még nincs aktiválva.";
         return;
       }
 
