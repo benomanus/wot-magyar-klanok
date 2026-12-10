@@ -3,30 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Magyar WoT Klánok — Kereshető Lista</title>
+  <title>Magyar WoT Klánok — Parancsnoki Lista</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --ink: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #0f4c81;
-      --inter-bg: #e3f2fd;
-      --inter-ink: #0d47a1;
+      --bg: #0c0f14;
+      --bg-grad: radial-gradient(circle at top, #1a202c 0%, #0c0f14 65%);
+      --card: #151a22;
+      --card-2: #1c232e;
+      --ink: #eef2f6;
+      --muted: #94a3b8;
+      --border: #2a3342;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --inter-bg: rgba(30, 136, 229, 0.14);
+      --inter-border: rgba(66, 165, 245, 0.45);
+      --inter-ink: #90caf9;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
       color: var(--ink);
+      min-height: 100vh;
       padding: 20px;
     }
-    .wrap { max-width: 1480px; margin: 0 auto; }
+    .wrap { max-width: 1520px; margin: 0 auto; }
+
     header {
-      background: var(--card);
+      background: linear-gradient(135deg, #171d26 0%, #10141b 100%);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
       border-radius: 12px;
       padding: 18px 22px;
       margin-bottom: 16px;
@@ -34,82 +41,268 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
-    h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
-    .meta { color: var(--muted); font-size: 0.9rem; }
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .sync-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #e2be47 0%, #b8921e 100%);
+      color: #111317;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+
     .controls {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 18px;
+      padding: 14px 16px;
       margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
-    input[type="search"], select, button {
+    input[type="search"], select, input[type="text"], textarea {
       padding: 9px 12px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #334155;
       border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
+      font-size: 0.92rem;
+      background: #0f131a;
       color: var(--ink);
     }
-    input[type="search"] { min-width: 260px; flex: 1; }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    input[type="search"]::placeholder,
+    input[type="text"]::placeholder,
+    textarea::placeholder { color: #64748b; }
+    input[type="search"] { min-width: 240px; flex: 1.4; }
+    select { min-width: 175px; }
+
+    .view-switch {
+      display: inline-flex;
+      background: #0f131a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .view-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { opacity: 0.92; }
+    .view-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    /* TÁBLÁZATOS NÉZET */
     .table-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       white-space: nowrap;
     }
     th, td {
-      padding: 9px 11px;
-      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      border-bottom: 1px solid #222a36;
       text-align: center;
     }
     th {
-      background: #263238;
-      color: #fff;
+      background: #1b222d;
+      color: #e2e8f0;
+      border-bottom: 2px solid var(--gold);
       cursor: pointer;
       user-select: none;
       position: sticky;
       top: 0;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
-    th:hover { background: #37474f; }
+    th:hover { background: #242e3d; color: var(--gold); }
     td.left, th.left { text-align: left; }
-    tr.inter-row { background: var(--inter-bg); }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
+    tbody tr:hover { background: rgba(212, 175, 55, 0.08); }
+    tr.inter-row { background: var(--inter-bg) !important; }
     tr.inter-row td.tag-cell { color: var(--inter-ink); font-weight: 700; }
-    .diff-bold { font-weight: 700; }
-    .b-none { background: #eeeeee; color: #616161; font-weight: 600; }
-    .b-low { background: #f4c7c3; color: #7f0000; font-weight: 600; }
-    .b-mid { background: #fef3bd; color: #7f6000; font-weight: 600; }
-    .b-high { background: #b7e1cd; color: #1b5e20; font-weight: 700; }
-    a { color: var(--accent); text-decoration: none; font-weight: 600; }
-    a:hover { text-decoration: underline; }
+    .tag-cell { color: var(--gold); font-weight: 700; }
+    .diff-bold { font-weight: 800; color: #fde68a; }
+
+    /* KÁRTYÁS NÉZET */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .clan-card {
+      background: linear-gradient(180deg, #181f29 0%, #12171f 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .clan-card.inter-card {
+      border-left-color: #42a5f5;
+      background: linear-gradient(180deg, #162231 0%, #111822 100%);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-tag {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+    .clan-card.inter-card .card-tag { color: var(--inter-ink); }
+    .card-name {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: #f1f5f9;
+      margin-top: 2px;
+    }
+    .card-cmd {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .card-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: #0e1218;
+      border: 1px solid #26303e;
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+    .card-battles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      align-items: center;
+    }
+    .mini-chip {
+      background: #0e1218;
+      border: 1px solid #26303e;
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: #cbd5e1;
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid #232c39;
+      padding-top: 9px;
+    }
+
+    /* AKTIVITÁS SZÍNEK */
+    .b-none { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; font-weight: 700; border-radius: 6px; }
+    .b-low { background: rgba(239, 68, 68, 0.22); color: #fca5a5; font-weight: 700; border-radius: 6px; }
+    .b-mid { background: rgba(245, 158, 11, 0.22); color: #fde68a; font-weight: 700; border-radius: 6px; }
+    .b-high { background: rgba(34, 197, 94, 0.22); color: #86efac; font-weight: 800; border-radius: 6px; }
+
     .badge-inter {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: #bbdefb;
-      color: #0d47a1;
-      font-size: 0.78rem;
+      background: var(--inter-bg);
+      border: 1px solid var(--inter-border);
+      color: var(--inter-ink);
+      font-size: 0.75rem;
       font-weight: 700;
+    }
+    a.wg-link {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    a.wg-link:hover { text-decoration: underline; }
+
+    /* DISZKRÉT ÜZENETKÜLDŐ BLOKK */
+    .contact-box {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .contact-box h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.08rem;
+      color: var(--gold);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .contact-grid .full { grid-column: 1 / -1; }
+    textarea { min-height: 88px; resize: vertical; font-family: inherit; }
+    .status-msg { font-size: 0.88rem; margin-top: 8px; color: #86efac; }
+    .status-err { color: #fca5a5; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 680px) {
+      .contact-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -117,30 +310,56 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>🛡️ Magyar WoT Klánok</h1>
-        <div class="meta" id="summaryText">Adatok betöltése a Google Táblázatból...</div>
+        <h1>🛡️ MAGYAR WOT KLÁNOK</h1>
+        <div class="meta" id="summaryText">Adatok betöltése a táblázatból...</div>
       </div>
-      <div class="meta" id="updatedAt">Automatikus szinkron: napi 09:05</div>
+      <div class="header-right">
+        <span class="sync-pill" id="updatedAt">Napi frissítés: 09:00 / 09:05</span>
+        <button class="btn-gold" type="button" onclick="scrollToContact()">✉️ Üzenet küldése</button>
+      </div>
     </header>
 
     <div class="controls">
-      <input id="searchInput" type="search" placeholder="Keresés TAG, klánnév, parancsnok vagy előzmény alapján..." />
-      <select id="activityFilter">
-        <option value="all">Minden aktivitás (28 nap)</option>
-        <option value="400+">400+ csata</option>
-        <option value="50-399">50–399 csata</option>
+      <input id="searchInput" type="search" placeholder="Keresés TAG, név, parancsnok vagy előzmény..." />
+
+      <select id="sortSelect" aria-label="Rendezés és szűrés">
+        <option value="battles28:desc">Rendezés: Össz csata (28n) ↓</option>
+        <option value="elo10:desc">Rendezés: Tier 10 Elo ↓</option>
+        <option value="rank10:asc">Rendezés: T10 Helyezés ↑ (legjobb)</option>
+        <option value="elo8:desc">Rendezés: Tier 8 Elo ↓</option>
+        <option value="rank8:asc">Rendezés: T8 Helyezés ↑ (legjobb)</option>
+        <option value="elo6:desc">Rendezés: Tier 6 Elo ↓</option>
+        <option value="rank6:asc">Rendezés: T6 Helyezés ↑ (legjobb)</option>
+        <option value="members:desc">Rendezés: Létszám ↓</option>
+        <option value="membersDiff:desc">Rendezés: L. +/- ↓</option>
+        <option value="sh10:desc">Rendezés: T10 (28n) csata ↓</option>
+        <option value="wr10:desc">Rendezés: T10 WR% ↓</option>
+        <option value="sh8:desc">Rendezés: T8 (28n) csata ↓</option>
+        <option value="sh6:desc">Rendezés: T6 (28n) csata ↓</option>
+        <option value="adv28:desc">Rendezés: Előrenyomulás (28n) ↓</option>
+      </select>
+
+      <select id="activityFilter" aria-label="Aktivitás szűrő">
+        <option value="all">Aktivitás: Minden</option>
+        <option value="400+">400+ csata (Kiemelt)</option>
+        <option value="50-399">50–399 csata (Aktív)</option>
         <option value="1-49">1–49 csata</option>
         <option value="0">0 csata</option>
       </select>
-      <select id="interFilter">
-        <option value="all">Minden klán</option>
+
+      <select id="interFilter" aria-label="Inter szűrő">
+        <option value="all">Klántípus: Minden</option>
         <option value="inter">Csak Inter klánok</option>
         <option value="hu-only">Csak nem-Inter klánok</option>
       </select>
-      <button id="refreshBtn" type="button">🔄 Frissítés most</button>
+
+      <div class="view-switch" role="group" aria-label="Nézetváltó">
+        <button id="tableViewBtn" class="view-btn active" type="button">📋 Táblázat</button>
+        <button id="cardViewBtn" class="view-btn" type="button">🃏 Kártyák</button>
+      </div>
     </div>
 
-    <div class="table-box">
+    <div id="tableView" class="table-box">
       <table>
         <thead>
           <tr>
@@ -170,14 +389,36 @@
         <tbody id="clanBody"></tbody>
       </table>
     </div>
+
+    <div id="cardView" class="cards-grid hidden"></div>
+
+    <section id="contactSection" class="contact-box">
+      <h2>✉️ Diszkrét üzenet a szerkesztőnek</h2>
+      <div class="meta">Javítás, hiányzó klán vagy észrevétel küldése névtelenül vagy saját nickkel (az e-mail cím nem publikus).</div>
+
+      <form id="messageForm" class="contact-grid">
+        <input id="senderNick" type="text" name="nick" placeholder="Játékosnév / TAG (nem kötelező)" />
+        <input id="senderReply" type="text" name="reply_to" placeholder="Válasz-elérhetőség (opcionális, pl. Discord)" />
+        <textarea id="messageText" class="full" name="message" required placeholder="Írd le röviden az üzeneted (pl. klán hozzáadása, adatkorrekció, javaslat)..."></textarea>
+        <div class="full" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button id="sendBtn" class="btn-gold" type="submit">Üzenet elküldése</button>
+          <span id="formStatus" class="status-msg"></span>
+        </div>
+      </form>
+    </section>
   </div>
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSujIW1ynLsxKOYRTdLCEfy2pqmySVN0Q7KZHOhfbs1yDdj_h1-iKmVByzQALm1SBskxziB0F7w71ux/pub?gid=0&single=true&output=csv";
 
+    // A címzett e-mail címe nem jelenik meg látható szövegként a felületen;
+    // az első sikeres küldés után a Gmailbe érkező megerősítő e-maillel aktiválható.
+    const DISPATCH_ENDPOINT = "https://formsubmit.co/ajax/benomester@gmail.com";
+
     let CLANS = [];
     let sortKey = "battles28";
     let sortAsc = false;
+    let viewMode = "table";
     let lastAutoRunKey = "";
 
     function parseCsv(text) {
@@ -224,12 +465,11 @@
     }
 
     function toNum(v) {
-      const cleaned = String(v || "").replace(/\s+/g, "").replace(",", ".");
+      const cleaned = String(v || "").replace(/\s+/g, "").replace("%", "").replace(",", ".");
       const n = Number(cleaned);
       return isNaN(n) ? 0 : n;
     }
 
-    // 28 oszlopos (A..AB) táblázat leképezése az 5. sortól (index 4)
     function mapRowsToClans(csvRows) {
       const dataRows = csvRows.slice(4);
       const list = [];
@@ -251,6 +491,7 @@
           elo8: String(r[9] || "").trim() === "N/A" ? "N/A" : toNum(r[9]),
           rank8: toNum(r[10]),
           elo6: String(r[12] || "").trim() === "N/A" ? "N/A" : toNum(r[12]),
+          rank6: toNum(r[13]),
           battles28: toNum(r[15]),
           sh10: toNum(r[16]),
           wr10: String(r[17] || "0%").trim(),
@@ -277,7 +518,24 @@
       return n > 0 ? `+${n}` : `${n}`;
     }
 
-    function render() {
+    function getSortValue(clan, key) {
+      if (key === "elo10" || key === "elo8" || key === "elo6") {
+        return clan[key] === "N/A" ? -1 : Number(clan[key]) || 0;
+      }
+      if (key === "wr10") {
+        return toNum(clan.wr10);
+      }
+      if (key === "rank10" || key === "rank8" || key === "rank6") {
+        const val = Number(clan[key]) || 0;
+        if (val === 0) return sortAsc ? 999999999 : -1;
+        return val;
+      }
+      const raw = clan[key];
+      if (typeof raw === "number") return raw;
+      return String(raw || "");
+    }
+
+    function getFilteredAndSorted() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const act = document.getElementById("activityFilter").value;
       const interMode = document.getElementById("interFilter").value;
@@ -298,22 +556,22 @@
       });
 
       filtered.sort((a, b) => {
-        const av = a[sortKey];
-        const bv = b[sortKey];
+        const av = getSortValue(a, sortKey);
+        const bv = getSortValue(b, sortKey);
         if (typeof av === "number" && typeof bv === "number") {
           return sortAsc ? av - bv : bv - av;
         }
         return sortAsc
-          ? String(av || "").localeCompare(String(bv || ""), "hu")
-          : String(bv || "").localeCompare(String(av || ""), "hu");
+          ? String(av).localeCompare(String(bv), "hu")
+          : String(bv).localeCompare(String(av), "hu");
       });
 
-      const totalMembers = filtered.reduce((acc, c) => acc + (Number(c.members) || 0), 0);
-      document.getElementById("summaryText").textContent =
-        `Megjelenítve: ${filtered.length} klán  |  Összlétszám: ${totalMembers.toLocaleString("hu-HU")} fő`;
+      return filtered;
+    }
 
+    function renderTable(list) {
       const tbody = document.getElementById("clanBody");
-      tbody.innerHTML = filtered.map((c, idx) => {
+      tbody.innerHTML = list.map((c, idx) => {
         const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
         const bigDiff = Math.abs(Number(c.membersDiff) || 0) > 5 ? "diff-bold" : "";
         return `
@@ -338,35 +596,94 @@
             <td>${c.adv28}</td>
             <td class="left">${c.tagHist || ""}</td>
             <td>${isInter ? '<span class="badge-inter">Inter</span>' : ""}</td>
-            <td>${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">WG</a>` : ""}</td>
+            <td>${c.url ? `<a class="wg-link" href="${c.url}" target="_blank" rel="noopener">WG</a>` : ""}</td>
           </tr>
         `;
       }).join("");
     }
 
-    async function loadFromSheet(reason = "manuális") {
-      if (!SHEET_CSV_URL || SHEET_CSV_URL.startsWith("IDE_MASOLD")) {
-        document.getElementById("summaryText").textContent =
-          "Add meg a SHEET_CSV_URL változóban a közzétett Google Táblázat CSV-linkjét!";
-        return;
-      }
+    function renderCards(list) {
+      const container = document.getElementById("cardView");
+      container.innerHTML = list.map((c, idx) => {
+        const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
+        const bigDiff = Math.abs(Number(c.membersDiff) || 0) > 5 ? "diff-bold" : "";
+        return `
+          <article class="clan-card ${isInter ? "inter-card" : ""}">
+            <div class="card-top">
+              <div>
+                <div class="card-tag">#${idx + 1} ${c.tag}</div>
+                <div class="card-name">${c.name}</div>
+                <div class="card-cmd">Parancsnok: <strong>${c.commander || "-"}</strong></div>
+              </div>
+              <div>
+                <span class="${battleClass(c.battles28)}" style="padding:4px 8px;display:inline-block;">${c.battles28} csata</span>
+                ${isInter ? '<div style="margin-top:5px;text-align:right;"><span class="badge-inter">Inter</span></div>' : ""}
+              </div>
+            </div>
 
+            <div class="card-stats">
+              <div class="stat-box">
+                <div class="stat-label">T10 Elo / Hely</div>
+                <div class="stat-val">${c.elo10} <span style="color:#94a3b8;font-size:0.78rem;">(#${c.rank10 || "-"})</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">T8 Elo / Hely</div>
+                <div class="stat-val">${c.elo8} <span style="color:#94a3b8;font-size:0.78rem;">(#${c.rank8 || "-"})</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Létszám (L.+/-)</div>
+                <div class="stat-val">${c.members} <span class="${bigDiff}" style="font-size:0.8rem;">(${fmtDiff(c.membersDiff)})</span></div>
+              </div>
+            </div>
+
+            <div class="card-battles">
+              <span class="mini-chip">T6 Elo: <strong>${c.elo6}</strong></span>
+              <span class="mini-chip">T10 (28n): <strong>${c.sh10}</strong> (${c.wr10})</span>
+              <span class="mini-chip">T8 (28n): <strong>${c.sh8}</strong></span>
+              <span class="mini-chip">T6 (28n): <strong>${c.sh6}</strong></span>
+              <span class="mini-chip">Előreny.: <strong>${c.adv28}</strong></span>
+            </div>
+
+            <div class="card-foot">
+              <span>${c.tagHist ? "Előzmény: " + c.tagHist : ""}</span>
+              ${c.url ? `<a class="wg-link" href="${c.url}" target="_blank" rel="noopener">Wargaming →</a>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      const list = getFilteredAndSorted();
+      const totalMembers = list.reduce((acc, c) => acc + (Number(c.members) || 0), 0);
+      document.getElementById("summaryText").textContent =
+        `Megjelenítve: ${list.length} klán  |  Összlétszám: ${totalMembers.toLocaleString("hu-HU")} fő`;
+
+      renderTable(list);
+      renderCards(list);
+
+      document.getElementById("tableView").classList.toggle("hidden", viewMode !== "table");
+      document.getElementById("cardView").classList.toggle("hidden", viewMode !== "card");
+      document.getElementById("tableViewBtn").classList.toggle("active", viewMode === "table");
+      document.getElementById("cardViewBtn").classList.toggle("active", viewMode === "card");
+    }
+
+    async function loadFromSheet(reason = "betöltés") {
       try {
         const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${SHEET_CSV_URL}${sep}_ts=${Date.now()}`, { cache: "no-store" });
         const csvText = await res.text();
-        const parsed = parseCsv(csvText);
-        CLANS = mapRowsToClans(parsed);
-        const nowLabel = new Date().toLocaleString("hu-HU");
-        document.getElementById("updatedAt").textContent = `Frissítve (${reason}): ${nowLabel} | Napi szinkron: 09:05`;
+        CLANS = mapRowsToClans(parseCsv(csvText));
+        const nowLabel = new Date().toLocaleString("hu-HU", { hour12: false });
+        document.getElementById("updatedAt").textContent = `Frissítve (${reason}): ${nowLabel}`;
         render();
       } catch (err) {
         document.getElementById("summaryText").textContent =
-          "Hiba a táblázat beolvasásakor — ellenőrizd, hogy a lap közzé van-e téve CSV-ként.";
+          "A klánlista átmenetileg nem érhető el.";
       }
     }
 
-    // Napi 09:05-ös automatikus ellenőrzés (ha nyitva van az oldal, 09:05-kor frissít a táblázatból)
+    // Napi 09:05-ös automatikus frissítés a táblázatból (ha nyitva van az oldal)
     setInterval(() => {
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
@@ -376,6 +693,13 @@
         loadFromSheet("09:05 ütemezett");
       }
     }, 20000);
+
+    document.getElementById("sortSelect").addEventListener("change", e => {
+      const [key, dir] = e.target.value.split(":");
+      sortKey = key;
+      sortAsc = (dir === "asc");
+      render();
+    });
 
     document.querySelectorAll("th[data-key]").forEach(th => {
       th.addEventListener("click", () => {
@@ -391,7 +715,61 @@
       document.getElementById(id).addEventListener("change", render);
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", () => loadFromSheet("kézi"));
+    document.getElementById("tableViewBtn").addEventListener("click", () => {
+      viewMode = "table";
+      render();
+    });
+
+    document.getElementById("cardViewBtn").addEventListener("click", () => {
+      viewMode = "card";
+      render();
+    });
+
+    function scrollToContact() {
+      document.getElementById("contactSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("messageForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const statusEl = document.getElementById("formStatus");
+      const btn = document.getElementById("sendBtn");
+      const msg = document.getElementById("messageText").value.trim();
+      const nick = document.getElementById("senderNick").value.trim() || "Névtelen játékos";
+      const reply = document.getElementById("senderReply").value.trim() || "Nem adott meg elérhetőséget";
+
+      if (!msg) return;
+
+      btn.disabled = true;
+      statusEl.className = "status-msg";
+      statusEl.textContent = "Üzenet küldése...";
+
+      try {
+        const resp = await fetch(DISPATCH_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            _subject: "WoT Klánlista — Új üzenet (" + nick + ")",
+            _captcha: "false",
+            jatekos_vagy_tag: nick,
+            valasz_elerhetoseg: reply,
+            uzenet: msg
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok && (data.success === "true" || data.success === true)) {
+          statusEl.textContent = "✅ Üzenet elküldve! Köszönjük az észrevételt.";
+          document.getElementById("messageForm").reset();
+        } else {
+          statusEl.className = "status-msg status-err";
+          statusEl.textContent = "Nem sikerült elküldeni az üzenetet. Próbáld meg később újra.";
+        }
+      } catch (err) {
+        statusEl.className = "status-msg status-err";
+        statusEl.textContent = "Hálózati hiba történt küldés közben.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     loadFromSheet("betöltés");
   </script>
