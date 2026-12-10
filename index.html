@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magyar WoT Klánok — Kereshető Lista</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f4c81;
+      --inter-bg: #e3f2fd;
+      --inter-ink: #0d47a1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px;
+    }
+    .wrap { max-width: 1440px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input[type="search"], select {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="search"] { min-width: 260px; flex: 1; }
+    .table-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th {
+      background: #263238;
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+    }
+    th:hover { background: #37474f; }
+    td.left, th.left { text-align: left; }
+    tr.inter-row { background: var(--inter-bg); }
+    tr.inter-row td.tag-cell { color: var(--inter-ink); font-weight: 700; }
+    .b-none { background: #eeeeee; color: #616161; font-weight: 600; }
+    .b-low { background: #f4c7c3; color: #7f0000; font-weight: 600; }
+    .b-mid { background: #fef3bd; color: #7f6000; font-weight: 600; }
+    .b-high { background: #b7e1cd; color: #1b5e20; font-weight: 700; }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .badge-inter {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #bbdefb;
+      color: #0d47a1;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🛡️ Magyar WoT Klánok</h1>
+        <div class="meta" id="summaryText">Betöltés...</div>
+      </div>
+      <div class="meta" id="updatedAt">Frissítve: 2026.12.10</div>
+    </header>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Keresés TAG, klánnév, parancsnok vagy előzmény alapján..." />
+      <select id="activityFilter">
+        <option value="all">Minden aktivitás (28 nap)</option>
+        <option value="400+">400+ csata</option>
+        <option value="50-399">50–399 csata</option>
+        <option value="1-49">1–49 csata</option>
+        <option value="0">0 csata</option>
+      </select>
+      <select id="interFilter">
+        <option value="all">Minden klán</option>
+        <option value="inter">Csak Inter klánok</option>
+        <option value="hu-only">Csak nem-Inter klánok</option>
+      </select>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="rank">#</th>
+            <th data-key="tag">TAG</th>
+            <th class="left" data-key="name">Klánnév</th>
+            <th data-key="members">Létszám</th>
+            <th data-key="membersDiff">L. +/-</th>
+            <th data-key="commander">Parancsnok</th>
+            <th data-key="elo10">T10 Elo</th>
+            <th data-key="rank10">T10 Hely</th>
+            <th data-key="elo10Diff">T10 +/-</th>
+            <th data-key="elo8">T8 Elo</th>
+            <th data-key="rank8">T8 Hely</th>
+            <th data-key="elo6">T6 Elo</th>
+            <th data-key="battles28">Össz (28n)</th>
+            <th data-key="sh10">T10 (28n)</th>
+            <th data-key="wr10">T10 WR%</th>
+            <th data-key="sh8">T8 (28n)</th>
+            <th data-key="sh6">T6 (28n)</th>
+            <th data-key="adv28">Előreny. (28n)</th>
+            <th class="left" data-key="tagHist">TAG előzmény</th>
+            <th data-key="inter">Inter</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="clanBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Ezt a tömböt cseréld le a Google Táblázatodból generált adatokra
+    const CLANS = [
+      {
+        rank: 1, tag: "[HURNG]", name: "(R)omboló (N)emzeti (G)árda", members: 70, membersDiff: 0,
+        commander: "SweapY69", elo10: 892, rank10: 890, elo10Diff: 0, elo8: 867, rank8: 955,
+        elo6: 822, battles28: 923, sh10: 704, wr10: "39.26%", sh8: 172, sh6: 3, adv28: 11,
+        tagHist: "CH-HU > HURNG", inter: "", url: "https://eu.wargaming.net/clans/wot/"
+      }
+    ];
+
+    let sortKey = "battles28";
+    let sortAsc = false;
+
+    function battleClass(n) {
+      if (n >= 400) return "b-high";
+      if (n >= 50) return "b-mid";
+      if (n >= 1) return "b-low";
+      return "b-none";
+    }
+
+    function fmtDiff(n) {
+      if (typeof n !== "number" || isNaN(n)) return n;
+      return n > 0 ? `+${n}` : `${n}`;
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const act = document.getElementById("activityFilter").value;
+      const interMode = document.getElementById("interFilter").value;
+
+      const filtered = CLANS.filter(c => {
+        const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
+        if (interMode === "inter" && !isInter) return false;
+        if (interMode === "hu-only" && isInter) return false;
+
+        if (act === "400+" && c.battles28 < 400) return false;
+        if (act === "50-399" && (c.battles28 < 50 || c.battles28 > 399)) return false;
+        if (act === "1-49" && (c.battles28 < 1 || c.battles28 > 49)) return false;
+        if (act === "0" && c.battles28 !== 0) return false;
+
+        if (!q) return true;
+        const hay = `${c.tag} ${c.name} ${c.commander} ${c.tagHist || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      filtered.sort((a, b) => {
+        const av = a[sortKey];
+        const bv = b[sortKey];
+        if (typeof av === "number" && typeof bv === "number") {
+          return sortAsc ? av - bv : bv - av;
+        }
+        return sortAsc
+          ? String(av || "").localeCompare(String(bv || ""), "hu")
+          : String(bv || "").localeCompare(String(av || ""), "hu");
+      });
+
+      const totalMembers = filtered.reduce((acc, c) => acc + (Number(c.members) || 0), 0);
+      document.getElementById("summaryText").textContent =
+        `Megjelenítve: ${filtered.length} klán  |  Összlétszám: ${totalMembers.toLocaleString("hu-HU")} fő`;
+
+      const tbody = document.getElementById("clanBody");
+      tbody.innerHTML = filtered.map((c, idx) => {
+        const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
+        return `
+          <tr class="${isInter ? "inter-row" : ""}">
+            <td>${idx + 1}</td>
+            <td class="tag-cell">${c.tag}</td>
+            <td class="left">${c.name}</td>
+            <td>${c.members}</td>
+            <td>${fmtDiff(c.membersDiff)}</td>
+            <td>${c.commander}</td>
+            <td>${c.elo10}</td>
+            <td>${c.rank10 || "-"}</td>
+            <td>${fmtDiff(c.elo10Diff)}</td>
+            <td>${c.elo8}</td>
+            <td>${c.rank8 || "-"}</td>
+            <td>${c.elo6}</td>
+            <td class="${battleClass(c.battles28)}">${c.battles28}</td>
+            <td>${c.sh10}</td>
+            <td>${c.wr10}</td>
+            <td>${c.sh8}</td>
+            <td>${c.sh6}</td>
+            <td>${c.adv28}</td>
+            <td class="left">${c.tagHist || ""}</td>
+            <td>${isInter ? '<span class="badge-inter">Inter</span>' : ""}</td>
+            <td>${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">WG</a>` : ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("th[data-key]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.key;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = false; }
+        render();
+      });
+    });
+
+    ["searchInput", "activityFilter", "interFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    render();
+  </script>
+</body>
+</html>
