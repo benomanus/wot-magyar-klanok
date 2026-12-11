@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Magyar WoT Klánok — Parancsnoki Lista</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #0c0f14;
@@ -28,7 +29,7 @@
       min-height: 100vh;
       padding: 20px;
     }
-    .wrap { max-width: 1620px; margin: 0 auto; }
+    .wrap { max-width: 1720px; margin: 0 auto; }
 
     header {
       background: linear-gradient(135deg, #171d26 0%, #10141b 100%);
@@ -85,6 +86,17 @@
       cursor: pointer;
     }
     .btn-gold:hover { filter: brightness(1.06); }
+    .btn-subtle {
+      background: #0f131a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-subtle:hover { border-color: var(--gold); color: var(--gold); }
 
     .intro-box {
       background: linear-gradient(180deg, #161c26 0%, #12171f 100%);
@@ -107,6 +119,56 @@
       line-height: 1.5;
       color: #cbd5e1;
     }
+
+    .col-picker-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .col-picker-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .col-picker-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .col-picker-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .col-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+    }
+    .col-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f131a;
+      border: 1px solid #2b3546;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .col-check-item:has(input:checked) {
+      border-color: rgba(212, 175, 55, 0.55);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold);
+    }
+    .col-check-item input { accent-color: var(--gold); cursor: pointer; }
 
     .controls {
       background: var(--card);
@@ -373,14 +435,10 @@
       <div>
         <h1>
           <svg class="hu-tank-icon" viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg" aria-label="Piros-fehér-zöld tank">
-            <!-- Torony (piros) -->
             <rect x="16" y="6" width="24" height="9" rx="3" fill="#ce2939" stroke="#111317" stroke-width="1.5"/>
-            <!-- Lövegcső (piros-fehér csőszájfékkel) -->
             <rect x="40" y="9" width="19" height="4" rx="1.5" fill="#ce2939" stroke="#111317" stroke-width="1.2"/>
             <rect x="57" y="8" width="4" height="6" rx="1" fill="#ffffff" stroke="#111317" stroke-width="1.2"/>
-            <!-- Páncéltest felső része (fehér) -->
             <path d="M8 15 H48 L53 23 H5 Z" fill="#ffffff" stroke="#111317" stroke-width="1.5"/>
-            <!-- Lánctalp és görgők (zöld) -->
             <rect x="4" y="23" width="50" height="12" rx="6" fill="#477050" stroke="#111317" stroke-width="1.8"/>
             <circle cx="12" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
             <circle cx="21" cy="29" r="3.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
@@ -401,8 +459,30 @@
     <section class="intro-box" aria-label="Oldal ismertetése">
       <div class="intro-title">Üdvözöllek a World of Tanks magyar klánjait listázó weboldalon!</div>
       <p class="intro-text">
-        A weboldal egy táblázatot tükröz, amely a WoT API-n keresztül kéri le az adatokat. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélküli üzenetet küldhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az Elo, 28napos csataszám, győzelmi arány és sok más adat a frissítés időpontjában helytállóak. Helyezése viszont azoknak van, akiknek az adott hónapban és tierben volt legalább egy csatája — éppen ezért viszont el is tér a játékon belülihez képest, mert ott csak azokat állítja sorba, akik az adott tierben játszottak legalább 50 csatát. Az összes csatát számláló oszlopban az előrenyomulás négy csatának felel meg. A táblázat végén láthatsz egy Inter jelölést, amivel a többnemzetű klánokat igyekszem megkülönböztetni, valamint a klánok weboldalainak linkjét. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Jó időtöltést!
+        A weboldal több táblázatot tükröz, amely részben WoT API-n keresztül kéri le az adatokat, részben Tankpeti táblázatát olvassa ki. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélküli üzenetet küldhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az Elo, 28napos csataszám, győzelmi arány és sok más adat a frissítés időpontjában helytállóak. Helyezése viszont azoknak van, akiknek az adott hónapban és tierben volt legalább egy csatája — éppen ezért viszont el is tér a játékon belülihez képest, mert ott csak azokat állítja sorba, akik az adott tierben játszottak legalább 50 csatát. Az összes csatát számláló oszlopban az előrenyomulás négy csatának felel meg. A táblázat végén láthatsz egy Inter jelölést, amivel a többnemzetű klánokat igyekszem megkülönböztetni, valamint a klánok weboldalainak linkjét. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Köszönet Tankpetinek! Jó időtöltést!
       </p>
+    </section>
+
+    <section class="col-picker-box" aria-label="Megjelenítendő adatok kiválasztása">
+      <div class="col-picker-head">
+        <span class="col-picker-title">🧩 Megjelenítendő adatok / oszlopok</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="col-picker-note">Fixen látszik: #, TAG, Össz (28n), TAG előzmény, Inter, Link</span>
+          <button id="resetColsBtn" class="btn-subtle" type="button">Alapértelmezett</button>
+        </div>
+      </div>
+      <div class="col-checks" id="colPickerChecks">
+        <label class="col-check-item"><input type="checkbox" data-group="name" checked /> Klánnév</label>
+        <label class="col-check-item"><input type="checkbox" data-group="commander" checked /> Parancsnoknév</label>
+        <label class="col-check-item"><input type="checkbox" data-group="members" checked /> Létszám</label>
+        <label class="col-check-item"><input type="checkbox" data-group="stronghold" /> Erődítmény szint</label>
+        <label class="col-check-item"><input type="checkbox" data-group="t10" checked /> Tier 10 adatok</label>
+        <label class="col-check-item"><input type="checkbox" data-group="t8" /> Tier 8 adatok</label>
+        <label class="col-check-item"><input type="checkbox" data-group="t6" /> Tier 6 adatok</label>
+        <label class="col-check-item"><input type="checkbox" data-group="adv" checked /> Előrenyomulás adatok</label>
+        <label class="col-check-item"><input type="checkbox" data-group="spring26" /> Manőverek 2026 tavasz</label>
+        <label class="col-check-item"><input type="checkbox" data-group="autumn26" /> Manőverek 2026 ősz</label>
+      </div>
     </section>
 
     <div class="controls">
@@ -417,6 +497,7 @@
         <option value="elo6:desc">Rendezés: Tier 6 Elo ↓</option>
         <option value="rank6:asc">Rendezés: T6 Helyezés ↑ (legjobb)</option>
         <option value="members:desc">Rendezés: Létszám ↓</option>
+        <option value="shLevel:desc">Rendezés: Erődítmény szint ↓</option>
         <option value="sh10:desc">Rendezés: T10 (28n) csata ↓</option>
         <option value="wr10:desc">Rendezés: T10 WR% ↓</option>
         <option value="sh8:desc">Rendezés: T8 (28n) csata ↓</option>
@@ -425,6 +506,8 @@
         <option value="wr6:desc">Rendezés: T6 WR% ↓</option>
         <option value="adv28:desc">Rendezés: Előrenyomulás (28n) ↓</option>
         <option value="advWr:desc">Rendezés: Előreny. WR% ↓</option>
+        <option value="springRankHu:asc">Rendezés: Tavasz 2026 HU hely ↑</option>
+        <option value="autumnRankHu:asc">Rendezés: Ősz 2026 HU hely ↑</option>
       </select>
 
       <select id="activityFilter" aria-label="Aktivitás szűrő">
@@ -454,33 +537,7 @@
       </div>
       <div id="tableScrollBox" class="table-box">
         <table>
-          <thead>
-            <tr>
-              <th data-key="rank">#</th>
-              <th data-key="tag">TAG</th>
-              <th class="left" data-key="name">Klánnév</th>
-              <th data-key="members">Létszám</th>
-              <th data-key="commander">Parancsnok</th>
-              <th data-key="elo10">T10 Elo</th>
-              <th data-key="rank10">T10 Hely</th>
-              <th data-key="elo8">T8 Elo</th>
-              <th data-key="rank8">T8 Hely</th>
-              <th data-key="elo6">T6 Elo</th>
-              <th data-key="rank6">T6 Hely</th>
-              <th data-key="battles28">Össz (28n)</th>
-              <th data-key="sh10">T10 (28n)</th>
-              <th data-key="wr10">T10 WR%</th>
-              <th data-key="sh8">T8 (28n)</th>
-              <th data-key="wr8">T8 WR%</th>
-              <th data-key="sh6">T6 (28n)</th>
-              <th data-key="wr6">T6 WR%</th>
-              <th data-key="adv28">Előreny. (28n)</th>
-              <th data-key="advWr">Előreny. WR%</th>
-              <th class="left" data-key="tagHist">TAG előzmény</th>
-              <th data-key="inter">Inter</th>
-              <th>Link</th>
-            </tr>
-          </thead>
+          <thead id="clanHead"></thead>
           <tbody id="clanBody"></tbody>
         </table>
       </div>
@@ -507,13 +564,57 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSujIW1ynLsxKOYRTdLCEfy2pqmySVN0Q7KZHOhfbs1yDdj_h1-iKmVByzQALm1SBskxziB0F7w71ux/pub?gid=0&single=true&output=csv";
 
+    const SPRING_XLSX_URL = "26.04.09.xlsx";
+    const AUTUMN_XLSX_URL = "26.11.23.xlsx";
+
     const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1580676410454966304/OqNWAEZ0tUyAytuznB6NljTKUguOA1ze6Hw6BO5DJevCJUWfHo6AGWQbsn6wDOZ_IFjf";
 
+    const COL_STORAGE_KEY = "wot_hu_visible_groups_v1";
+    const DEFAULT_GROUPS = {
+      name: true,
+      commander: true,
+      members: true,
+      stronghold: false,
+      t10: true,
+      t8: false,
+      t6: false,
+      adv: true,
+      spring26: false,
+      autumn26: false
+    };
+
+    let visibleGroups = loadVisibleGroups();
     let CLANS = [];
     let sortKey = "battles28";
     let sortAsc = false;
     let viewMode = "table";
     let lastAutoRunKey = "";
+
+    function loadVisibleGroups() {
+      try {
+        const raw = localStorage.getItem(COL_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_GROUPS };
+        return { ...DEFAULT_GROUPS, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_GROUPS };
+      }
+    }
+
+    function saveVisibleGroups() {
+      try {
+        localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(visibleGroups));
+      } catch (e) {}
+    }
+
+    function syncPickerCheckboxes() {
+      document.querySelectorAll('#colPickerChecks input[type="checkbox"][data-group]').forEach(cb => {
+        cb.checked = !!visibleGroups[cb.dataset.group];
+      });
+    }
+
+    function normalizeTag(raw) {
+      return String(raw || "").replace(/[\[\]]/g, "").trim().toUpperCase();
+    }
 
     function parseCsv(text) {
       const rows = [];
@@ -559,18 +660,98 @@
     }
 
     function toNum(v) {
+      if (typeof v === "number") return isNaN(v) ? 0 : v;
       const cleaned = String(v || "").replace(/\s+/g, "").replace("%", "").replace(",", ".");
       const n = Number(cleaned);
       return isNaN(n) ? 0 : n;
     }
 
-    function mapRowsToClans(csvRows) {
+    function formatPct(val) {
+      if (val === undefined || val === null || val === "") return "0%";
+      if (typeof val === "number") {
+        const pct = val <= 1 && val > 0 ? val * 100 : val;
+        return pct.toFixed(2) + "%";
+      }
+      const str = String(val).trim();
+      if (str.includes("%")) return str;
+      const num = toNum(str);
+      if (num === 0) return "0%";
+      const pct = num <= 1 && num > 0 ? num * 100 : num;
+      return pct.toFixed(2) + "%";
+    }
+
+    function formatMultiplier(val) {
+      if (val === undefined || val === null || val === "") return "-";
+      if (typeof val === "number") return String(val).replace(".", ",");
+      return String(val).trim().replace(".", ",");
+    }
+
+    function parseManeuverWorkbook(arrayBuffer, sheetIndex, multiplierColIndex) {
+      const map = {};
+      if (!arrayBuffer || typeof XLSX === "undefined") return map;
+
+      try {
+        const wb = XLSX.read(arrayBuffer, { type: "array" });
+        const targetSheetName = wb.SheetNames[sheetIndex] || wb.SheetNames[0];
+        const ws = wb.Sheets[targetSheetName];
+        if (!ws) return map;
+
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        for (const r of rows) {
+          const tag = normalizeTag(r[2]); // C oszlop (index 2) = Klán TAG
+          if (!tag || tag.length > 10) continue;
+
+          const rankHu = toNum(r[0]);     // A oszlop (index 0) = Helyezés (magyar)
+          const rankGlobal = toNum(r[1]); // B oszlop (index 1) = Helyezés (globális)
+          const tankers = toNum(r[5]);      // F oszlop (index 5) = Top 9000 Tankszerző
+          const participants = toNum(r[6]); // G oszlop (index 6) = Összes résztvevő
+          const winrate = formatPct(r[11]); // L oszlop (index 11) = Győzelmi arány
+          const battles = toNum(r[13]);     // N oszlop (index 13) = Csataszám
+          const mult = formatMultiplier(r[multiplierColIndex]); // Tavasz: P (15), Ősz: Q (16)
+
+          const hasData = rankHu > 0 || rankGlobal > 0 || battles > 0 || participants > 0;
+          if (!hasData) continue;
+
+          map[tag] = {
+            rankHu,
+            rankGlobal,
+            tankers,
+            participants,
+            ratioLabel: `${tankers} / ${participants}`,
+            winrate,
+            battles,
+            multiplier: mult
+          };
+        }
+      } catch (e) {
+        console.warn("XLSX beolvasási hiba:", e);
+      }
+      return map;
+    }
+
+    async function fetchOptionalArrayBuffer(url) {
+      if (!url) return null;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}_ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.arrayBuffer();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function mapRowsToClans(csvRows, springMap = {}, autumnMap = {}) {
       const dataRows = csvRows.slice(4);
       const list = [];
 
       for (const r of dataRows) {
         const tag = String(r[1] || "").trim();
         if (!tag) continue;
+
+        const cleanTag = normalizeTag(tag);
+        const sp = springMap[cleanTag] || null;
+        const au = autumnMap[cleanTag] || null;
 
         list.push({
           rank: list.length + 1,
@@ -595,7 +776,20 @@
           advWr: String(r[23] || "0%").trim(),
           tagHist: String(r[24] || "").trim(),
           url: String(r[26] || "").trim(),
-          inter: String(r[27] || "").trim()
+          inter: String(r[27] || "").trim(),
+          shLevel: toNum(r[28]), // AC oszlop (index 28) = Erődítmény szint
+          springRankHu: sp ? sp.rankHu : 0,
+          springRankGlobal: sp ? sp.rankGlobal : 0,
+          springRatio: sp ? sp.ratioLabel : "-",
+          springWr: sp ? sp.winrate : "-",
+          springBattles: sp ? sp.battles : 0,
+          springMult: sp ? sp.multiplier : "-",
+          autumnRankHu: au ? au.rankHu : 0,
+          autumnRankGlobal: au ? au.rankGlobal : 0,
+          autumnRatio: au ? au.ratioLabel : "-",
+          autumnWr: au ? au.winrate : "-",
+          autumnBattles: au ? au.battles : 0,
+          autumnMult: au ? au.multiplier : "-"
         });
       }
       return list;
@@ -612,10 +806,10 @@
       if (key === "elo10" || key === "elo8" || key === "elo6") {
         return clan[key] === "N/A" ? -1 : Number(clan[key]) || 0;
       }
-      if (key === "wr10" || key === "wr8" || key === "wr6" || key === "advWr") {
+      if (key === "wr10" || key === "wr8" || key === "wr6" || key === "advWr" || key === "springWr" || key === "autumnWr") {
         return toNum(clan[key]);
       }
-      if (key === "rank10" || key === "rank8" || key === "rank6") {
+      if (key === "rank10" || key === "rank8" || key === "rank6" || key === "springRankHu" || key === "springRankGlobal" || key === "autumnRankHu" || key === "autumnRankGlobal") {
         const val = Number(clan[key]) || 0;
         if (val === 0) return sortAsc ? 999999999 : -1;
         return val;
@@ -669,38 +863,158 @@
         : "✓ Teljes szélesség látható";
     }
 
+    function getActiveColumns() {
+      const cols = [
+        { key: "rank", label: "#", align: "" },
+        { key: "tag", label: "TAG", align: "", cellClass: "tag-cell" }
+      ];
+
+      if (visibleGroups.name) cols.push({ key: "name", label: "Klánnév", align: "left" });
+      if (visibleGroups.members) cols.push({ key: "members", label: "Létszám", align: "" });
+      if (visibleGroups.commander) cols.push({ key: "commander", label: "Parancsnok", align: "" });
+      if (visibleGroups.stronghold) cols.push({ key: "shLevel", label: "Erőd. szint", align: "" });
+
+      if (visibleGroups.t10) {
+        cols.push(
+          { key: "elo10", label: "T10 Elo", align: "" },
+          { key: "rank10", label: "T10 Hely", align: "" },
+          { key: "sh10", label: "T10 (28n)", align: "" },
+          { key: "wr10", label: "T10 WR%", align: "" }
+        );
+      }
+
+      if (visibleGroups.t8) {
+        cols.push(
+          { key: "elo8", label: "T8 Elo", align: "" },
+          { key: "rank8", label: "T8 Hely", align: "" },
+          { key: "sh8", label: "T8 (28n)", align: "" },
+          { key: "wr8", label: "T8 WR%", align: "" }
+        );
+      }
+
+      if (visibleGroups.t6) {
+        cols.push(
+          { key: "elo6", label: "T6 Elo", align: "" },
+          { key: "rank6", label: "T6 Hely", align: "" },
+          { key: "sh6", label: "T6 (28n)", align: "" },
+          { key: "wr6", label: "T6 WR%", align: "" }
+        );
+      }
+
+      if (visibleGroups.adv) {
+        cols.push(
+          { key: "adv28", label: "Előreny. (28n)", align: "" },
+          { key: "advWr", label: "Előreny. WR%", align: "" }
+        );
+      }
+
+      if (visibleGroups.spring26) {
+        cols.push(
+          { key: "springRankHu", label: "Tavasz HU #", align: "" },
+          { key: "springRankGlobal", label: "Tavasz Glob #", align: "" },
+          { key: "springRatio", label: "Tavasz Tank/Résztv.", align: "" },
+          { key: "springWr", label: "Tavasz WR%", align: "" },
+          { key: "springBattles", label: "Tavasz Csata", align: "" },
+          { key: "springMult", label: "Tavasz Szorzó", align: "" }
+        );
+      }
+
+      if (visibleGroups.autumn26) {
+        cols.push(
+          { key: "autumnRankHu", label: "Ősz HU #", align: "" },
+          { key: "autumnRankGlobal", label: "Ősz Glob #", align: "" },
+          { key: "autumnRatio", label: "Ősz Tank/Résztv.", align: "" },
+          { key: "autumnWr", label: "Ősz WR%", align: "" },
+          { key: "autumnBattles", label: "Ősz Csata", align: "" },
+          { key: "autumnMult", label: "Ősz Szorzó", align: "" }
+        );
+      }
+
+      cols.push(
+        { key: "battles28", label: "Össz (28n)", align: "" },
+        { key: "tagHist", label: "TAG előzmény", align: "left" },
+        { key: "inter", label: "Inter", align: "" },
+        { key: "link", label: "Link", align: "", noSort: true }
+      );
+
+      return cols;
+    }
+
+    function renderCellValue(c, idx, colKey, isInter) {
+      switch (colKey) {
+        case "rank": return String(idx + 1);
+        case "tag": return c.tag;
+        case "name": return c.name;
+        case "members": return String(c.members);
+        case "commander": return c.commander;
+        case "shLevel": return c.shLevel || "-";
+        case "elo10": return String(c.elo10);
+        case "rank10": return c.rank10 || "-";
+        case "sh10": return String(c.sh10);
+        case "wr10": return c.wr10;
+        case "elo8": return String(c.elo8);
+        case "rank8": return c.rank8 || "-";
+        case "sh8": return String(c.sh8);
+        case "wr8": return c.wr8;
+        case "elo6": return String(c.elo6);
+        case "rank6": return c.rank6 || "-";
+        case "sh6": return String(c.sh6);
+        case "wr6": return c.wr6;
+        case "adv28": return String(c.adv28);
+        case "advWr": return c.advWr;
+        case "springRankHu": return c.springRankHu || "-";
+        case "springRankGlobal": return c.springRankGlobal || "-";
+        case "springRatio": return c.springRatio;
+        case "springWr": return c.springWr;
+        case "springBattles": return c.springBattles || 0;
+        case "springMult": return c.springMult;
+        case "autumnRankHu": return c.autumnRankHu || "-";
+        case "autumnRankGlobal": return c.autumnRankGlobal || "-";
+        case "autumnRatio": return c.autumnRatio;
+        case "autumnWr": return c.autumnWr;
+        case "autumnBattles": return c.autumnBattles || 0;
+        case "autumnMult": return c.autumnMult;
+        case "battles28": return String(c.battles28);
+        case "tagHist": return c.tagHist || "";
+        case "inter": return isInter ? '<span class="badge-inter">Inter</span>' : "";
+        case "link": return c.url ? `<a class="wg-link" href="${c.url}" target="_blank" rel="noopener">WG</a>` : "";
+        default: return "";
+      }
+    }
+
     function renderTable(list) {
+      const cols = getActiveColumns();
+      const thead = document.getElementById("clanHead");
       const tbody = document.getElementById("clanBody");
+
+      thead.innerHTML = `<tr>${cols.map(col => {
+        const sortAttr = col.noSort ? "" : `data-key="${col.key}"`;
+        const arrow = (!col.noSort && sortKey === col.key) ? (sortAsc ? " ▲" : " ▼") : "";
+        return `<th ${sortAttr} class="${col.align || ""}">${col.label}${arrow}</th>`;
+      }).join("")}</tr>`;
+
+      thead.querySelectorAll("th[data-key]").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.key;
+          if (sortKey === key) sortAsc = !sortAsc;
+          else { sortKey = key; sortAsc = false; }
+          render();
+        });
+      });
+
       tbody.innerHTML = list.map((c, idx) => {
         const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
-        return `
-          <tr class="${isInter ? "inter-row" : ""}">
-            <td>${idx + 1}</td>
-            <td class="tag-cell">${c.tag}</td>
-            <td class="left">${c.name}</td>
-            <td>${c.members}</td>
-            <td>${c.commander}</td>
-            <td>${c.elo10}</td>
-            <td>${c.rank10 || "-"}</td>
-            <td>${c.elo8}</td>
-            <td>${c.rank8 || "-"}</td>
-            <td>${c.elo6}</td>
-            <td>${c.rank6 || "-"}</td>
-            <td class="${battleClass(c.battles28)}">${c.battles28}</td>
-            <td>${c.sh10}</td>
-            <td>${c.wr10}</td>
-            <td>${c.sh8}</td>
-            <td>${c.wr8}</td>
-            <td>${c.sh6}</td>
-            <td>${c.wr6}</td>
-            <td>${c.adv28}</td>
-            <td>${c.advWr}</td>
-            <td class="left">${c.tagHist || ""}</td>
-            <td>${isInter ? '<span class="badge-inter">Inter</span>' : ""}</td>
-            <td>${c.url ? `<a class="wg-link" href="${c.url}" target="_blank" rel="noopener">WG</a>` : ""}</td>
-          </tr>
-        `;
+        const cells = cols.map(col => {
+          const extraClass = col.key === "battles28"
+            ? battleClass(c.battles28)
+            : (col.cellClass || "");
+          const cls = [col.align || "", extraClass].filter(Boolean).join(" ");
+          return `<td class="${cls}">${renderCellValue(c, idx, col.key, isInter)}</td>`;
+        }).join("");
+
+        return `<tr class="${isInter ? "inter-row" : ""}">${cells}</tr>`;
       }).join("");
+
       updateScrollHint();
     }
 
@@ -708,13 +1022,27 @@
       const container = document.getElementById("cardView");
       container.innerHTML = list.map((c, idx) => {
         const isInter = String(c.inter || "").trim().toLowerCase() === "inter";
+        const extraChips = [];
+        if (visibleGroups.members) extraChips.push(`<span class="mini-chip">Létszám: <strong>${c.members}</strong></span>`);
+        if (visibleGroups.stronghold) extraChips.push(`<span class="mini-chip">Erőd.: <strong>${c.shLevel || "-"}</strong></span>`);
+        if (visibleGroups.t10) extraChips.push(`<span class="mini-chip">T10 (28n): <strong>${c.sh10}</strong> (${c.wr10})</span>`);
+        if (visibleGroups.t8) extraChips.push(`<span class="mini-chip">T8 (28n): <strong>${c.sh8}</strong> (${c.wr8})</span>`);
+        if (visibleGroups.t6) extraChips.push(`<span class="mini-chip">T6 (28n): <strong>${c.sh6}</strong> (${c.wr6})</span>`);
+        if (visibleGroups.adv) extraChips.push(`<span class="mini-chip">Előreny.: <strong>${c.adv28}</strong> (${c.advWr})</span>`);
+        if (visibleGroups.spring26 && (c.springRankHu || c.springBattles)) {
+          extraChips.push(`<span class="mini-chip">Tavasz: <strong>#${c.springRankHu || "-"}</strong> (${c.springRatio}, ${c.springWr})</span>`);
+        }
+        if (visibleGroups.autumn26 && (c.autumnRankHu || c.autumnBattles)) {
+          extraChips.push(`<span class="mini-chip">Ősz: <strong>#${c.autumnRankHu || "-"}</strong> (${c.autumnRatio}, ${c.autumnWr})</span>`);
+        }
+
         return `
           <article class="clan-card ${isInter ? "inter-card" : ""}">
             <div class="card-top">
               <div>
                 <div class="card-tag">#${idx + 1} ${c.tag}</div>
-                <div class="card-name">${c.name}</div>
-                <div class="card-cmd">Parancsnok: <strong>${c.commander || "-"}</strong></div>
+                ${visibleGroups.name ? `<div class="card-name">${c.name}</div>` : ""}
+                ${visibleGroups.commander ? `<div class="card-cmd">Parancsnok: <strong>${c.commander || "-"}</strong></div>` : ""}
               </div>
               <div>
                 <span class="${battleClass(c.battles28)}" style="padding:4px 8px;display:inline-block;">${c.battles28} csata</span>
@@ -737,13 +1065,7 @@
               </div>
             </div>
 
-            <div class="card-battles">
-              <span class="mini-chip">Létszám: <strong>${c.members}</strong></span>
-              <span class="mini-chip">T10 (28n): <strong>${c.sh10}</strong> (${c.wr10})</span>
-              <span class="mini-chip">T8 (28n): <strong>${c.sh8}</strong> (${c.wr8})</span>
-              <span class="mini-chip">T6 (28n): <strong>${c.sh6}</strong> (${c.wr6})</span>
-              <span class="mini-chip">Előreny.: <strong>${c.adv28}</strong> (${c.advWr})</span>
-            </div>
+            <div class="card-battles">${extraChips.join("")}</div>
 
             <div class="card-foot">
               <span>${c.tagHist ? "Előzmény: " + c.tagHist : ""}</span>
@@ -772,8 +1094,13 @@
     async function loadFromSheet() {
       try {
         const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${SHEET_CSV_URL}${sep}_ts=${Date.now()}`, { cache: "no-store" });
-        const csvText = await res.text();
+        const [csvRes, springBuf, autumnBuf] = await Promise.all([
+          fetch(`${SHEET_CSV_URL}${sep}_ts=${Date.now()}`, { cache: "no-store" }),
+          fetchOptionalArrayBuffer(SPRING_XLSX_URL),
+          fetchOptionalArrayBuffer(AUTUMN_XLSX_URL)
+        ]);
+
+        const csvText = await csvRes.text();
         const parsed = parseCsv(csvText);
 
         const sheetUpdatedAt = (parsed[2] && parsed[2][0]) ? String(parsed[2][0]).trim() : "";
@@ -781,7 +1108,10 @@
           ? `Táblázat frissítve: ${sheetUpdatedAt}`
           : "Táblázat frissítve: ismeretlen";
 
-        CLANS = mapRowsToClans(parsed);
+        const springMap = parseManeuverWorkbook(springBuf, 2, 15);
+        const autumnMap = parseManeuverWorkbook(autumnBuf, 2, 16);
+
+        CLANS = mapRowsToClans(parsed, springMap, autumnMap);
         render();
       } catch (err) {
         document.getElementById("summaryText").textContent =
@@ -799,6 +1129,21 @@
       }
     }, 20000);
 
+    document.querySelectorAll('#colPickerChecks input[type="checkbox"][data-group]').forEach(cb => {
+      cb.addEventListener("change", () => {
+        visibleGroups[cb.dataset.group] = cb.checked;
+        saveVisibleGroups();
+        render();
+      });
+    });
+
+    document.getElementById("resetColsBtn").addEventListener("click", () => {
+      visibleGroups = { ...DEFAULT_GROUPS };
+      saveVisibleGroups();
+      syncPickerCheckboxes();
+      render();
+    });
+
     document.getElementById("tableScrollBox").addEventListener("scroll", updateScrollHint);
     window.addEventListener("resize", updateScrollHint);
 
@@ -807,15 +1152,6 @@
       sortKey = key;
       sortAsc = (dir === "asc");
       render();
-    });
-
-    document.querySelectorAll("th[data-key]").forEach(th => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.key;
-        if (sortKey === key) sortAsc = !sortAsc;
-        else { sortKey = key; sortAsc = false; }
-        render();
-      });
     });
 
     ["searchInput", "activityFilter", "interFilter"].forEach(id => {
@@ -891,6 +1227,7 @@
       }
     });
 
+    syncPickerCheckboxes();
     loadFromSheet();
   </script>
 </body>
