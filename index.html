@@ -682,17 +682,26 @@
 
     function formatMultiplier(val) {
       if (val === undefined || val === null || val === "") return "-";
-      if (typeof val === "number") return String(val).replace(".", ",");
-      return String(val).trim().replace(".", ",");
+      if (typeof val === "number") {
+        const rounded = Math.round(val * 10) / 10;
+        return String(rounded).replace(".", ",");
+      }
+      const str = String(val).trim().replace(",", ".");
+      const num = Number(str);
+      if (!isNaN(num) && str !== "") {
+        return String(Math.round(num * 10) / 10).replace(".", ",");
+      }
+      return String(val).trim();
     }
 
-    function parseManeuverWorkbook(arrayBuffer, sheetIndex, multiplierColIndex) {
+    // colCfg: { sheetIndex, wrColIndex, battlesColIndex, multColIndex }
+    function parseManeuverWorkbook(arrayBuffer, colCfg) {
       const map = {};
       if (!arrayBuffer || typeof XLSX === "undefined") return map;
 
       try {
         const wb = XLSX.read(arrayBuffer, { type: "array" });
-        const targetSheetName = wb.SheetNames[sheetIndex] || wb.SheetNames[0];
+        const targetSheetName = wb.SheetNames[colCfg.sheetIndex] || wb.SheetNames[0];
         const ws = wb.Sheets[targetSheetName];
         if (!ws) return map;
 
@@ -705,9 +714,9 @@
           const rankGlobal = toNum(r[1]); // B oszlop (index 1) = Helyezés (globális)
           const tankers = toNum(r[5]);      // F oszlop (index 5) = Top 9000 Tankszerző
           const participants = toNum(r[6]); // G oszlop (index 6) = Összes résztvevő
-          const winrate = formatPct(r[11]); // L oszlop (index 11) = Győzelmi arány
-          const battles = toNum(r[13]);     // N oszlop (index 13) = Csataszám
-          const mult = formatMultiplier(r[multiplierColIndex]); // Tavasz: P (15), Ősz: Q (16)
+          const winrate = formatPct(r[colCfg.wrColIndex]);
+          const battles = toNum(r[colCfg.battlesColIndex]);
+          const mult = formatMultiplier(r[colCfg.multColIndex]);
 
           const hasData = rankHu > 0 || rankGlobal > 0 || battles > 0 || participants > 0;
           if (!hasData) continue;
@@ -781,14 +790,14 @@
           springRankHu: sp ? sp.rankHu : 0,
           springRankGlobal: sp ? sp.rankGlobal : 0,
           springRatio: sp ? sp.ratioLabel : "-",
-          springWr: sp ? sp.winrate : "-",
           springBattles: sp ? sp.battles : 0,
+          springWr: sp ? sp.winrate : "-",
           springMult: sp ? sp.multiplier : "-",
           autumnRankHu: au ? au.rankHu : 0,
           autumnRankGlobal: au ? au.rankGlobal : 0,
           autumnRatio: au ? au.ratioLabel : "-",
-          autumnWr: au ? au.winrate : "-",
           autumnBattles: au ? au.battles : 0,
+          autumnWr: au ? au.winrate : "-",
           autumnMult: au ? au.multiplier : "-"
         });
       }
@@ -913,8 +922,8 @@
           { key: "springRankHu", label: "Tavasz HU #", align: "" },
           { key: "springRankGlobal", label: "Tavasz Glob #", align: "" },
           { key: "springRatio", label: "Tavasz Tank/Résztv.", align: "" },
-          { key: "springWr", label: "Tavasz WR%", align: "" },
           { key: "springBattles", label: "Tavasz Csata", align: "" },
+          { key: "springWr", label: "Tavasz WR%", align: "" },
           { key: "springMult", label: "Tavasz Szorzó", align: "" }
         );
       }
@@ -924,8 +933,8 @@
           { key: "autumnRankHu", label: "Ősz HU #", align: "" },
           { key: "autumnRankGlobal", label: "Ősz Glob #", align: "" },
           { key: "autumnRatio", label: "Ősz Tank/Résztv.", align: "" },
-          { key: "autumnWr", label: "Ősz WR%", align: "" },
           { key: "autumnBattles", label: "Ősz Csata", align: "" },
+          { key: "autumnWr", label: "Ősz WR%", align: "" },
           { key: "autumnMult", label: "Ősz Szorzó", align: "" }
         );
       }
@@ -965,14 +974,14 @@
         case "springRankHu": return c.springRankHu || "-";
         case "springRankGlobal": return c.springRankGlobal || "-";
         case "springRatio": return c.springRatio;
-        case "springWr": return c.springWr;
         case "springBattles": return c.springBattles || 0;
+        case "springWr": return c.springWr;
         case "springMult": return c.springMult;
         case "autumnRankHu": return c.autumnRankHu || "-";
         case "autumnRankGlobal": return c.autumnRankGlobal || "-";
         case "autumnRatio": return c.autumnRatio;
-        case "autumnWr": return c.autumnWr;
         case "autumnBattles": return c.autumnBattles || 0;
+        case "autumnWr": return c.autumnWr;
         case "autumnMult": return c.autumnMult;
         case "battles28": return String(c.battles28);
         case "tagHist": return c.tagHist || "";
@@ -1030,10 +1039,10 @@
         if (visibleGroups.t6) extraChips.push(`<span class="mini-chip">T6 (28n): <strong>${c.sh6}</strong> (${c.wr6})</span>`);
         if (visibleGroups.adv) extraChips.push(`<span class="mini-chip">Előreny.: <strong>${c.adv28}</strong> (${c.advWr})</span>`);
         if (visibleGroups.spring26 && (c.springRankHu || c.springBattles)) {
-          extraChips.push(`<span class="mini-chip">Tavasz: <strong>#${c.springRankHu || "-"}</strong> (${c.springRatio}, ${c.springWr})</span>`);
+          extraChips.push(`<span class="mini-chip">Tavasz: <strong>#${c.springRankHu || "-"}</strong> (${c.springRatio}, ${c.springBattles} cs., ${c.springWr})</span>`);
         }
         if (visibleGroups.autumn26 && (c.autumnRankHu || c.autumnBattles)) {
-          extraChips.push(`<span class="mini-chip">Ősz: <strong>#${c.autumnRankHu || "-"}</strong> (${c.autumnRatio}, ${c.autumnWr})</span>`);
+          extraChips.push(`<span class="mini-chip">Ősz: <strong>#${c.autumnRankHu || "-"}</strong> (${c.autumnRatio}, ${c.autumnBattles} cs., ${c.autumnWr})</span>`);
         }
 
         return `
@@ -1108,8 +1117,21 @@
           ? `Táblázat frissítve: ${sheetUpdatedAt}`
           : "Táblázat frissítve: ismeretlen";
 
-        const springMap = parseManeuverWorkbook(springBuf, 2, 15);
-        const autumnMap = parseManeuverWorkbook(autumnBuf, 2, 16);
+        // Tavasz (26.04.09.xlsx): N=13 (WR%), O=14 (Csata), Q=16 (Kötvény szorzó)
+        const springMap = parseManeuverWorkbook(springBuf, {
+          sheetIndex: 2,
+          wrColIndex: 13,
+          battlesColIndex: 14,
+          multColIndex: 16
+        });
+
+        // Ősz (26.11.23.xlsx): L=11 (WR%), N=13 (Csata), S=18 (Kötvény szorzó)
+        const autumnMap = parseManeuverWorkbook(autumnBuf, {
+          sheetIndex: 2,
+          wrColIndex: 11,
+          battlesColIndex: 13,
+          multColIndex: 18
+        });
 
         CLANS = mapRowsToClans(parsed, springMap, autumnMap);
         render();
