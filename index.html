@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-WJK79Z8Z');</script>
+  <!-- End Google Tag Manager -->
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Magyar WoT Klánok — Parancsnoki Lista</title>
@@ -430,6 +438,11 @@
   </style>
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WJK79Z8Z"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
   <div class="wrap">
     <header>
       <div>
@@ -459,7 +472,7 @@
     <section class="intro-box" aria-label="Oldal ismertetése">
       <div class="intro-title">Üdvözöllek a World of Tanks magyar klánjait listázó weboldalon!</div>
       <p class="intro-text">
-        A weboldal több táblázatot tükröz, amely részben WoT API-n keresztül kéri le az adatokat, részben Tankpeti táblázatát olvassa ki. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélküli üzenetet küldhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az Elo, 28napos csataszám, győzelmi arány és sok más adat a frissítés időpontjában helytállóak. Helyezése viszont azoknak van, akiknek az adott hónapban és tierben volt legalább egy csatája — éppen ezért viszont el is tér a játékon belülihez képest, mert ott csak azokat állítja sorba, akik az adott tierben játszottak legalább 50 csatát. Az összes csatát számláló oszlopban az előrenyomulás négy csatának felel meg. A táblázat végén láthatsz egy Inter jelölést, amivel a többnemzetű klánokat igyekszem megkülönböztetni, valamint a klánok weboldalainak linkjét. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Köszönet Tankpetinek! Jó időtöltést!
+        A weboldal több táblázatot tükröz, amely részben WoT API-n keresztül kéri le az adatokat, részben Tankpeti táblázatait olvassa ki. Bal felül láthatod, éppen mennyi klánt tartok számon, és ezekben mennyi account van (nem biztos, hogy teljes). Jobb felül az aktuális adatok frissességét ellenőrizheted. Mellette találsz egy lehetőséget, hogy akár név nélküli üzenetet küldhess észrevételeidről, a weboldal hibáiról, vagy arról, ha egy klán még nem szerepel a listában. Az Elo, 28 napos csataszám, győzelmi arány és sok más adat a frissítés időpontjában helytállóak. Helyezése viszont azoknak van, akiknek az adott hónapban és tierben volt legalább egy csatája — éppen ezért el is tér a játékon belülihez képest, mert ott csak azokat állítja sorba, akik az adott tierben játszottak legalább 50 csatát. Az összes csatát számláló oszlopban az előrenyomulás négy csatának felel meg. A táblázat végén láthatsz egy Inter jelölést, amivel a többnemzetű klánokat igyekszem megkülönböztetni, valamint a klánok weboldalainak linkjét. Keress vagy szűrj bátran, de figyelmeztetlek: a táblázat szélesebb lehet, mint amit látsz, ezért könnyen a holtteredben maradhat egy-egy oszlop! Köszönet Tankpetinek! Jó időtöltést!
       </p>
     </section>
 
@@ -568,6 +581,14 @@
     const AUTUMN_XLSX_URL = "26.11.23.xlsx";
 
     const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1580676410454966304/OqNWAEZ0tUyAytuznB6NljTKUguOA1ze6Hw6BO5DJevCJUWfHo6AGWQbsn6wDOZ_IFjf";
+
+    function trackEvent(eventName, params = {}) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: eventName,
+        ...params
+      });
+    }
 
     const COL_STORAGE_KEY = "wot_hu_visible_groups_v1";
     const DEFAULT_GROUPS = {
@@ -694,7 +715,6 @@
       return String(val).trim();
     }
 
-    // colCfg: { sheetIndex, wrColIndex, battlesColIndex, multColIndex }
     function parseManeuverWorkbook(arrayBuffer, colCfg) {
       const map = {};
       if (!arrayBuffer || typeof XLSX === "undefined") return map;
@@ -707,13 +727,13 @@
 
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
         for (const r of rows) {
-          const tag = normalizeTag(r[2]); // C oszlop (index 2) = Klán TAG
+          const tag = normalizeTag(r[2]);
           if (!tag || tag.length > 10) continue;
 
-          const rankHu = toNum(r[0]);     // A oszlop (index 0) = Helyezés (magyar)
-          const rankGlobal = toNum(r[1]); // B oszlop (index 1) = Helyezés (globális)
-          const tankers = toNum(r[5]);      // F oszlop (index 5) = Top 9000 Tankszerző
-          const participants = toNum(r[6]); // G oszlop (index 6) = Összes résztvevő
+          const rankHu = toNum(r[0]);
+          const rankGlobal = toNum(r[1]);
+          const tankers = toNum(r[5]);
+          const participants = toNum(r[6]);
           const winrate = formatPct(r[colCfg.wrColIndex]);
           const battles = toNum(r[colCfg.battlesColIndex]);
           const mult = formatMultiplier(r[colCfg.multColIndex]);
@@ -786,7 +806,7 @@
           tagHist: String(r[24] || "").trim(),
           url: String(r[26] || "").trim(),
           inter: String(r[27] || "").trim(),
-          shLevel: toNum(r[28]), // AC oszlop (index 28) = Erődítmény szint
+          shLevel: toNum(r[28]),
           springRankHu: sp ? sp.rankHu : 0,
           springRankGlobal: sp ? sp.rankGlobal : 0,
           springRatio: sp ? sp.ratioLabel : "-",
@@ -1007,6 +1027,7 @@
           const key = th.dataset.key;
           if (sortKey === key) sortAsc = !sortAsc;
           else { sortKey = key; sortAsc = false; }
+          trackEvent("clan_sort_change", { sort_key: sortKey, sort_dir: sortAsc ? "asc" : "desc", source: "table_header" });
           render();
         });
       });
@@ -1117,7 +1138,6 @@
           ? `Táblázat frissítve: ${sheetUpdatedAt}`
           : "Táblázat frissítve: ismeretlen";
 
-        // Tavasz (26.04.09.xlsx): N=13 (WR%), O=14 (Csata), Q=16 (Kötvény szorzó)
         const springMap = parseManeuverWorkbook(springBuf, {
           sheetIndex: 2,
           wrColIndex: 13,
@@ -1125,7 +1145,6 @@
           multColIndex: 16
         });
 
-        // Ősz (26.11.23.xlsx): L=11 (WR%), N=13 (Csata), S=18 (Kötvény szorzó)
         const autumnMap = parseManeuverWorkbook(autumnBuf, {
           sheetIndex: 2,
           wrColIndex: 11,
@@ -1153,8 +1172,10 @@
 
     document.querySelectorAll('#colPickerChecks input[type="checkbox"][data-group]').forEach(cb => {
       cb.addEventListener("change", () => {
-        visibleGroups[cb.dataset.group] = cb.checked;
+        const grp = cb.dataset.group;
+        visibleGroups[grp] = cb.checked;
         saveVisibleGroups();
+        trackEvent("column_group_toggle", { group_name: grp, state: cb.checked ? "checked" : "unchecked" });
         render();
       });
     });
@@ -1163,6 +1184,7 @@
       visibleGroups = { ...DEFAULT_GROUPS };
       saveVisibleGroups();
       syncPickerCheckboxes();
+      trackEvent("column_group_toggle", { group_name: "all_groups", state: "reset_default" });
       render();
     });
 
@@ -1173,21 +1195,31 @@
       const [key, dir] = e.target.value.split(":");
       sortKey = key;
       sortAsc = (dir === "asc");
+      trackEvent("clan_sort_change", { sort_key: sortKey, sort_dir: sortAsc ? "asc" : "desc", source: "dropdown" });
       render();
     });
 
-    ["searchInput", "activityFilter", "interFilter"].forEach(id => {
-      document.getElementById(id).addEventListener("input", render);
-      document.getElementById(id).addEventListener("change", render);
+    document.getElementById("activityFilter").addEventListener("change", e => {
+      trackEvent("clan_filter_change", { filter_type: "activity", filter_value: e.target.value });
+      render();
     });
+
+    document.getElementById("interFilter").addEventListener("change", e => {
+      trackEvent("clan_filter_change", { filter_type: "inter", filter_value: e.target.value });
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", render);
 
     document.getElementById("tableViewBtn").addEventListener("click", () => {
       viewMode = "table";
+      trackEvent("clan_view_switch", { view_mode: "table" });
       render();
     });
 
     document.getElementById("cardViewBtn").addEventListener("click", () => {
       viewMode = "card";
+      trackEvent("clan_view_switch", { view_mode: "card" });
       render();
     });
 
